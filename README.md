@@ -1,3 +1,15 @@
+<p align="center">
+  <img src="docs/assets/recur-hero.png" alt="RECUR · 备考应用（开源版）—— 同一套源码，换题库就能复现不同考试版本" width="100%">
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2dd4bf?style=flat-square" alt="License: Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/React-19-61dafb?style=flat-square" alt="React 19">
+  <img src="https://img.shields.io/badge/Vite-7-646cff?style=flat-square" alt="Vite 7">
+  <img src="https://img.shields.io/badge/Android-WebView-3ddc84?style=flat-square" alt="Android WebView">
+  <img src="https://img.shields.io/badge/offline-first-111827?style=flat-square" alt="offline-first">
+</p>
+
 # RECUR · 备考应用（开源版）
 
 React 19 + Vite 7 单页学习应用 + Android WebView 壳（无 Gradle 手工打包链）。
