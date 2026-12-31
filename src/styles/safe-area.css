@@ -1,0 +1,85 @@
+/* ============================================================
+   RECUR · 安全区（系统状态栏 / 挖孔 / 手势条）
+   Android 15+（SDK 35+）强制 edge-to-edge，WebView 壳层（MainActivity）把
+   systemBars + displayCutout insets 换算 dp 后注入到 documentElement 的 inline CSS 变量：
+     --safe-top / --safe-right / --safe-bottom / --safe-left
+   （无壳层注入时退回 env(safe-area-inset-*)；桌面浏览器均为 0）
+   ============================================================ */
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* 横屏挖孔/手势条在左右两侧 */
+body {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+/* ---- 顶栏：手机 / 紧凑布局的 sticky 顶栏，避开状态栏 ---- */
+.topbar {
+  padding-top: calc(8px + var(--safe-top));
+}
+.topbar-compact {
+  padding-top: calc(4px + var(--safe-top));
+}
+
+/* ---- 手机（359×788dp 一类）：底部 tab 栏、悬浮操作条、内容底部留白 ---- */
+.app[data-layout='phone'] .tabbar {
+  bottom: calc(12px + var(--safe-bottom));
+  left: calc(14px + var(--safe-left));
+  right: calc(14px + var(--safe-right));
+}
+.app[data-layout='phone'] .actionbar {
+  bottom: calc(88px + var(--safe-bottom));
+  left: calc(14px + var(--safe-left));
+  right: calc(14px + var(--safe-right));
+}
+/* 悬浮操作条(≈64) + tab 栏(64) + 间距 + 手势条：内容底部留足，避免文字被压 */
+.app[data-layout='phone'] .main {
+  padding-bottom: calc(228px + var(--safe-bottom));
+}
+
+/* ---- 紧凑横屏（高≤480dp）：手机横屏就是这个布局，挖孔在左（或右）侧 ---- */
+.app[data-layout='compact'] .actionbar {
+  bottom: calc(10px + var(--safe-bottom));
+  left: calc(16px + var(--safe-left));
+  right: calc(16px + var(--safe-right));
+}
+.app[data-layout='compact'] .main {
+  padding-bottom: calc(108px + var(--safe-bottom));
+}
+/* 注：横屏左右避让由 body 的 padding-left/right: var(--safe-left/right) 统一负责（flow 内容随 .app 内缩），
+   fixed 定位的 tabbar/actionbar 不吃 body padding，所以上面两者单独加了 safe-left/right。 */
+
+.toast {
+  bottom: calc(24px + var(--safe-bottom));
+}
+
+/* ---- 平板 / 宽屏（≥1024dp）：侧栏、主区、右栏按顶部安全区下沉 ---- */
+@media (min-width: 1024px) {
+  .sidenav,
+  .app[data-layout='win'] .sidenav,
+  .app[data-layout='tablet-h'] .sidenav,
+  .app[data-layout='tablet-v'] .sidenav {
+    padding-top: calc(28px + var(--safe-top));
+    height: calc(100dvh - var(--safe-top));
+    /* sticky 吸顶时贴到状态栏下沿（高度已扣掉 safe-top，底部刚好齐屏底） */
+    top: var(--safe-top);
+  }
+  .main,
+  .app[data-layout='win'] .main,
+  .app[data-layout='tablet-h'] .main {
+    padding-top: calc(40px + var(--safe-top));
+    padding-bottom: calc(88px + var(--safe-bottom));
+  }
+  .rail {
+    padding-top: calc(44px + var(--safe-top));
+  }
+  .rail-inner {
+    top: calc(44px + var(--safe-top));
+  }
+}

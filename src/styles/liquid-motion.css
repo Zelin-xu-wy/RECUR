@@ -1,0 +1,379 @@
+/* ============================================================
+   RECUR · Liquid Glass 动效 2.0（在 motion.css 之后加载）
+   1) 切页 / 切 tab：方向一致（往右的 tab → 新页从右轻滑入；往左 → 从左），旧页由新页最低 0.3 不透明度兜底，无空白闪帧
+   2) 按压反馈：玻璃被按下去（缩小 + 提亮 + 内凹阴影），松手走临界阻尼回弹；列表行按压提亮
+   3) 进入动画：卡片/列表项错峰（stagger）淡入上移，首屏不整页硬弹
+   4) 玻璃随动：滚动时 --glass-scroll（motion.tsx 写入）驱动镜面高光微移；背后内容由 backdrop-filter 实时弯折
+   5) 答题流程：选项选中回弹、判对脉冲、判错抖一下、反馈条滑入、进度条填充过渡
+   6) 语音播放：播放中按钮波纹 + 进度文字淡入
+   全部用临界阻尼缓动（--ease-glass）；过冲缓动 --spring-bouncy 预留给未来真正的动量手势（§4）
+   ============================================================ */
+
+:root {
+  --dur-420: 420ms;
+  --dur-520: 520ms;
+}
+
+/* ------------------------------ 1. 切页 / 切 tab 方向感 ------------------------------ */
+
+.page-enter[data-dir='fwd'] {
+  animation: page-enter-fwd 320ms var(--ease-glass) backwards;
+}
+.page-enter[data-dir='back'] {
+  animation: page-enter-back 320ms var(--ease-glass) backwards;
+}
+
+@keyframes page-enter-fwd {
+  from {
+    opacity: 0.3;
+    transform: translate3d(18px, 5px, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes page-enter-back {
+  from {
+    opacity: 0.3;
+    transform: translate3d(-18px, 5px, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* 底部 tab / 侧栏胶囊：位移只动 transform（§11）；宽高一次性布局写入，不参与动画；
+   离散点按切换用临界阻尼缓动，无过冲（§4） */
+.tabbar .nav-indicator,
+.nav .nav-indicator {
+  transition:
+    transform var(--dur-320) var(--ease-glass);
+  will-change: transform;
+}
+
+/* ------------------------------ 2. 按压反馈：玻璃下陷 ------------------------------ */
+
+.btn:active:not(:disabled),
+.btn-primary:active:not(:disabled),
+.voice-btn-primary:active:not(:disabled),
+.voice-btn:active:not(:disabled),
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.955);
+  filter: brightness(1.08) saturate(1.12);
+  box-shadow:
+    inset 0 2px 8px rgba(31, 45, 80, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+  transition-duration: 90ms;
+}
+
+.tab-item:active:not(:disabled) {
+  transform: scale(0.93);
+  transition-duration: 90ms;
+}
+
+.chip:active:not(:disabled),
+.chip-click:active:not(:disabled),
+.filter-chip:active:not(:disabled),
+.voice-letter:active:not(:disabled),
+.rating-btn:active:not(:disabled),
+.option:active:not(:disabled),
+.book-row:active:not(:disabled),
+.voice-row:active:not(:disabled),
+.mastery-row:active:not(:disabled),
+.voice-writing-item:active:not(:disabled),
+.capture-option:active:not(:disabled) {
+  transform: scale(0.965);
+  transition-duration: 90ms;
+}
+
+/* 列表行按压：轻微提亮（像玻璃后面被压亮了一块） */
+.book-row:active:not(:disabled),
+.voice-row:active:not(:disabled),
+.mastery-row:active:not(:disabled),
+.voice-writing-item:active:not(:disabled) {
+  background-color: rgba(31, 45, 80, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* ------------------------------ 3. 进入动画：错峰（stagger）淡入上移 ------------------------------ */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.page-enter :is(.card, .book-row, .voice-row, .voice-phon-card, .voice-writing-item, .mastery-row, .stat-card, .today-row, .task-row, .voice-section) {
+  animation: rise-in 380ms var(--ease-glass) backwards;
+}
+.page-enter :is(.card, .book-row, .voice-row, .voice-phon-card, .voice-writing-item, .mastery-row, .stat-card, .today-row, .task-row, .voice-section):nth-child(1) {
+  animation-delay: 20ms;
+}
+.page-enter :is(.card, .book-row, .voice-row, .voice-phon-card, .voice-writing-item, .mastery-row, .stat-card, .today-row, .task-row, .voice-section):nth-child(2) {
+  animation-delay: 60ms;
+}
+.page-enter :is(.card, .book-row, .voice-row, .voice-phon-card, .voice-writing-item, .mastery-row, .stat-card, .today-row, .task-row, .voice-section):nth-child(3) {
+  animation-delay: 100ms;
+}
+.page-enter :is(.card, .book-row, .voice-row, .voice-phon-card, .voice-writing-item, .mastery-row, .stat-card, .today-row, .task-row, .voice-section):nth-child(4) {
+  animation-delay: 140ms;
+}
+.page-enter :is(.card, .book-row, .voice-row, .voice-phon-card, .voice-writing-item, .mastery-row, .stat-card, .today-row, .task-row, .voice-section):nth-child(5) {
+  animation-delay: 180ms;
+}
+.page-enter :is(.card, .book-row, .voice-row, .voice-phon-card, .voice-writing-item, .mastery-row, .stat-card, .today-row, .task-row, .voice-section):nth-child(6) {
+  animation-delay: 220ms;
+}
+.page-enter :is(.card, .book-row, .voice-row, .voice-phon-card, .voice-writing-item, .mastery-row, .stat-card, .today-row, .task-row, .voice-section):nth-child(n + 7) {
+  animation-delay: 260ms;
+}
+
+/* 标题区：轻微下压 + 淡入（比列表早一步，层级更自然） */
+.page-enter > :is(.today-head, .bank-head, .voice-head, .page-head) {
+  animation: head-in 300ms var(--ease-glass) backwards;
+}
+@keyframes head-in {
+  from {
+    opacity: 0.35;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ------------------------------ 4. 玻璃随动：镜面高光随滚动微移 ------------------------------ */
+
+.tabbar::after,
+.actionbar::after,
+.topbar::after,
+.topbar-compact::after,
+.sidenav::after {
+  background-position:
+    0 calc(var(--glass-scroll, 0) * 3px),
+    0 0,
+    0 0;
+}
+
+/* ------------------------------ 5. 答题流程过渡 ------------------------------ */
+
+.option {
+  transition:
+    transform 280ms var(--ease-glass),
+    background-color var(--dur-180) var(--ease-glass),
+    border-color var(--dur-180) var(--ease-glass),
+    box-shadow 220ms var(--ease-glass),
+    color var(--dur-180) var(--ease-glass);
+}
+
+.option.is-selected {
+  animation: option-pick 360ms var(--ease-glass);
+}
+@keyframes option-pick {
+  0% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.option.is-correct,
+.qb-options li.is-correct,
+.choice-card.is-selected {
+  animation: option-correct 560ms var(--ease-glass);
+}
+@keyframes option-correct {
+  0% {
+    transform: scale(0.97);
+    box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.45);
+  }
+  55% {
+    transform: scale(1.022);
+    box-shadow: 0 0 0 10px rgba(52, 199, 89, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(52, 199, 89, 0);
+  }
+}
+
+.option.is-wrong,
+.qb-options li.is-wrong {
+  animation: option-wrong 420ms var(--ease-glass);
+}
+@keyframes option-wrong {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.feedback-banner,
+.rating-btn.is-selected {
+  animation: feedback-in 360ms var(--ease-glass) backwards;
+}
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 进度条填充 / 进度胶囊 / 数字：位移与缩放只动 transform（§11）。
+   填充：JS 须写 transform: scaleX(p)（width:100%、origin left）；width 仅作非动画布局值。 */
+.progress-fill,
+.bar-fill {
+  transform-origin: left center;
+  transition:
+    transform var(--dur-520) var(--ease-glass),
+    background-color 240ms var(--ease-glass);
+}
+.progress-pill {
+  transition:
+    transform 320ms var(--ease-glass),
+    background-color 240ms var(--ease-glass),
+    color 240ms var(--ease-glass);
+}
+.stat-num {
+  transition: transform 260ms var(--ease-glass);
+}
+
+/* ------------------------------ 6. 语音库播放反馈 ------------------------------ */
+
+.voice-btn {
+  position: relative;
+}
+
+.voice-row.is-active .voice-btn::after,
+.voice-phon-card.is-active .voice-btn::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+  border: 1.6px solid rgba(10, 132, 255, 0.55);
+  background: none;
+  opacity: 1;
+  animation: voice-ripple 1.5s var(--ease-glass) infinite;
+  pointer-events: none;
+}
+@keyframes voice-ripple {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.voice-row,
+.voice-phon-card,
+.voice-writing-detail {
+  transition:
+    background-color 260ms var(--ease-glass),
+    box-shadow 260ms var(--ease-glass),
+    border-color 260ms var(--ease-glass),
+    opacity 220ms var(--ease-glass),
+    transform 280ms var(--ease-glass);
+}
+
+.voice-progress {
+  animation: voice-progress-in 240ms var(--ease-glass) backwards;
+}
+@keyframes voice-progress-in {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.voice-phon-card.is-active .phon-wave {
+  animation: wave-bob 900ms ease-in-out infinite alternate;
+}
+@keyframes wave-bob {
+  from {
+    transform: scaleY(0.82);
+    opacity: 0.75;
+  }
+  to {
+    transform: scaleY(1.15);
+    opacity: 1;
+  }
+}
+/* ------------------------------ 7. 进度条填充 + 数字滚动（真机接线） ------------------------------ */
+
+.practice-progress {
+  height: 5px;
+  margin: -8px 0 16px;
+  border-radius: 999px;
+  background: rgba(31, 45, 80, 0.10);
+  overflow: hidden;
+  box-shadow: inset 0 1px 1px rgba(31, 45, 80, 0.08);
+}
+.practice-progress .bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(0, 102, 204, 0.86), rgba(64, 156, 255, 0.96));
+  box-shadow: 0 0 10px rgba(0, 102, 204, 0.35);
+}
+
+.summary-stats .stat-num {
+  display: inline-block;
+  animation: stat-pop 520ms var(--ease-glass) backwards;
+  transform-origin: left bottom;
+}
+.summary-stats .stat-block:nth-child(2) .stat-num { animation-delay: 70ms; }
+.summary-stats .stat-block:nth-child(3) .stat-num { animation-delay: 140ms; }
+.summary-stats .stat-block:nth-child(4) .stat-num { animation-delay: 210ms; }
+@keyframes stat-pop {
+  0% { transform: scale(0.82) translateY(6px); opacity: 0.25; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* ------------------------------ 2b. 收题/提交 悬浮条：整块玻璃一起下陷（内层按钮已透明，与外层同一材质） ------------------------------ */
+.actionbar {
+  transition: transform 220ms var(--ease-glass), filter 160ms var(--ease-glass);
+}
+.actionbar:has(.btn:active:not(:disabled)) {
+  transform: scale(0.965);
+  filter: brightness(1.06) saturate(1.10);
+  transition-duration: 90ms;
+}
+.actionbar .btn:active:not(:disabled),
+.actionbar .btn-secondary:active:not(:disabled) {
+  transform: none;
+  filter: none;
+  box-shadow: none;
+  background: transparent;
+}

@@ -1,0 +1,635 @@
+/* ============================================================
+   RECUR · iOS 26 Liquid Glass 动效体系
+   - 动效令牌 / 按压回弹 / 指针折射高光 / 页面转场 / 弹层入场
+   - 导航指示器滑动 / 骨架扫光 / 微反馈（抖动、弹入、光泽掠过）
+   - 只动 transform / opacity；不触发布局抖动（§11）
+   - prefers-reduced-motion 与 [data-reduce-motion='true'] 降级为短交叉淡化
+   ============================================================ */
+
+:root {
+  --spring-snappy: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  --spring-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-glass: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-120: 120ms;
+  --dur-180: 180ms;
+  --dur-240: 240ms;
+  --dur-260: 260ms;
+  --dur-320: 320ms;
+  --press-scale: 0.97;
+}
+
+/* ------------------------------ A2 按压回弹（纯 CSS） ------------------------------ */
+
+.btn,
+.icon-btn,
+.nav-item,
+.tab-item,
+.chip,
+.chip-click,
+.filter-chip,
+.book-row,
+.voice-row,
+.capture-option,
+.menu-item,
+.option,
+.rating-btn,
+.voice-btn,
+.voice-icon-btn,
+.voice-writing-item,
+.voice-letter,
+.voice-btn-primary,
+.mastery-row,
+.hint-toggle,
+.link-btn,
+.switch {
+  /* M-4：按下 90ms 由 :active 覆写；松手回程 180ms 临界阻尼，无过冲（§1/§4） */
+  transition:
+    transform var(--dur-180) var(--ease-glass),
+    box-shadow var(--dur-180) var(--ease-glass),
+    filter var(--dur-180) var(--ease-glass),
+    background var(--dur-180) var(--ease-glass),
+    border-color var(--dur-180) var(--ease-glass),
+    color var(--dur-180) var(--ease-glass);
+}
+
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.nav-item:active:not(:disabled),
+.tab-item:active:not(:disabled),
+.chip:active:not(:disabled),
+.chip-click:active:not(:disabled),
+.filter-chip:active:not(:disabled),
+.book-row:active:not(:disabled),
+.voice-row:active:not(:disabled),
+.capture-option:active:not(:disabled),
+.menu-item:active:not(:disabled),
+.option:active:not(:disabled),
+.rating-btn:active:not(:disabled),
+.voice-btn:active:not(:disabled),
+.voice-icon-btn:active:not(:disabled),
+.voice-writing-item:active:not(:disabled),
+.voice-letter:active:not(:disabled),
+.voice-btn-primary:active:not(:disabled),
+.mastery-row:active:not(:disabled),
+.hint-toggle:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+/* 可点卡片悬停轻微抬升（替代原 1px 位移） */
+.card {
+  transition:
+    transform var(--dur-180) var(--ease-glass),
+    box-shadow var(--dur-180) var(--ease-glass),
+    border-color var(--dur-180) var(--ease-glass),
+    filter var(--dur-180) var(--ease-glass);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+/* 禁用态明确灰化，不可按压 */
+.btn:disabled,
+.icon-btn:disabled,
+.filter-chip:disabled,
+.voice-btn:disabled,
+.voice-icon-btn:disabled,
+.voice-btn-primary:disabled,
+.hint-toggle:disabled,
+.option:disabled,
+.rating-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none !important;
+}
+
+/* ------------------------------ A3 指针折射高光（由 motion.tsx 写入 --mx/--my） ------------------------------ */
+
+.card,
+.btn,
+.btn-primary,
+.nav-item,
+.tab-item,
+.filter-chip,
+.book-row,
+.voice-row,
+.capture-option,
+.voice-btn,
+.voice-btn-primary,
+.voice-writing-item,
+.mastery-row {
+  position: relative;
+}
+
+.card::after,
+.btn::after,
+.nav-item::after,
+.tab-item::after,
+.filter-chip::after,
+.book-row::after,
+.voice-row::after,
+.capture-option::after,
+.voice-btn::after,
+.voice-btn-primary::after,
+.voice-writing-item::after,
+.mastery-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    120px 120px at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.26),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-180) var(--ease-glass);
+}
+
+.card:hover::after,
+.btn:hover::after,
+.nav-item:hover::after,
+.tab-item:hover::after,
+.filter-chip:hover::after,
+.book-row:hover::after,
+.voice-row:hover::after,
+.capture-option:hover::after,
+.voice-btn:hover::after,
+.voice-btn-primary:hover::after,
+.voice-writing-item:hover::after,
+.mastery-row:hover::after {
+  opacity: 1;
+}
+
+/* ------------------------------ A4 页面转场 ------------------------------ */
+
+/* 注意：保持 backwards（不能用 both/forwards）——动画结束后必须回到无 transform 的状态，
+   否则 .page-enter 会成为 fixed 后代的包含块，手机端 .actionbar 等悬浮层会掉到页面底部。 */
+.page-enter {
+  animation: page-enter var(--dur-260) var(--ease-glass) backwards;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ------------------------------ A5 弹层 / Toast 入场 ------------------------------ */
+
+.sheet-scrim,
+.dialog-scrim {
+  animation: scrim-in var(--dur-180) var(--ease-glass) both;
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sheet,
+.dialog {
+  animation: overlay-in var(--dur-260) var(--ease-glass) both;
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sheet-scrim.closing,
+.dialog-scrim.closing {
+  animation: scrim-out var(--dur-180) var(--ease-glass) both;
+}
+
+@keyframes scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.sheet.closing,
+.dialog.closing {
+  animation: overlay-out var(--dur-160, 160ms) var(--ease-glass) both;
+}
+
+@keyframes overlay-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+.toast {
+  animation: toast-in var(--dur-260) var(--ease-glass) both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ------------------------------ A6 导航指示器滑动 ------------------------------ */
+
+.nav,
+.tabbar {
+  position: relative;
+}
+
+.nav-indicator {
+  position: absolute;
+  /* 显式 left/top:0 —— 作为绝对定位元素的基准点（否则静态位置会落在容器 padding 之后，再叠加 translate 就双重偏移） */
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: var(--radius-compact);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  /* 不用 --glass-shadow：里面的 0 10px 30px 下投影 + 上强下弱的 inset 白边会让胶囊看起来「往下沉 / 偏下」。
+     改成四边对称的细内高光、无外投影。 */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.55),
+    inset 1px 0 0 rgba(255, 255, 255, 0.36),
+    inset -1px 0 0 rgba(255, 255, 255, 0.36);
+  /* M-1：宽高由 JS 一次性布局写入（内联），不进 transition；位移动画只动 transform（§11） */
+  transition:
+    transform var(--dur-320) var(--ease-glass);
+  pointer-events: none;
+}
+
+/* 指示器尺寸直接取激活项的 getBoundingClientRect（宽高与激活项一致），不再额外加 top/bottom 6px 偏移 */
+.tabbar .nav-indicator {
+  border-radius: var(--radius-pill);
+}
+
+.nav-item,
+.tab-item {
+  position: relative;
+  z-index: 1;
+}
+
+/* ------------------------------ A7 骨架屏 ------------------------------ */
+
+.skeleton-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.skeleton-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--sp-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface-pearl);
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(
+    100deg,
+    var(--divider-soft) 40%,
+    rgba(255, 255, 255, 0.55) 50%,
+    var(--divider-soft) 60%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s linear infinite;
+}
+
+.skeleton-line.is-title {
+  height: 17px;
+  width: 62%;
+}
+
+.skeleton-line.is-sub {
+  height: 12px;
+  width: 42%;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ------------------------------ A8 微反馈 ------------------------------ */
+
+/* 校验失败 / 错误：水平抖动 + 错误色描边 */
+.shake {
+  animation: shake-x 180ms var(--ease-glass) 2;
+  border-color: var(--error) !important;
+}
+
+@keyframes shake-x {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+/* 成功 / 弹入：0.88 → 1（临界阻尼，无过冲） */
+.pop-in {
+  animation: pop-in var(--dur-240) var(--ease-glass) both;
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.88);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 主按钮按压时光泽掠过 */
+.btn-primary {
+  overflow: hidden;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.btn-primary:active::after {
+  animation: sheen-sweep 400ms var(--ease-glass) both;
+}
+
+@keyframes sheen-sweep {
+  to {
+    transform: translateX(320%);
+  }
+}
+
+/* 数据到位后的淡入（统计数字 / 题目详情） */
+.fade-in {
+  animation: fade-in var(--dur-240) var(--ease-glass) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------ A9 滚动 / 性能 ------------------------------ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.main,
+.voice-page,
+.bank-list,
+.voice-rows {
+  overscroll-behavior: contain;
+}
+
+/* 长列表项：延迟渲染 + 内在尺寸，避免一次性布局过多 */
+.book-row,
+.voice-row,
+.voice-writing-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
+
+/* ------------------------------ B8 安全区 / 横向防溢出 ------------------------------ */
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+.topbar {
+  padding-top: max(8px, env(safe-area-inset-top, 0px));
+}
+
+.app[data-layout='phone'] .tabbar {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.app[data-layout='phone'] .main {
+  padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
+}
+
+.app[data-layout='compact'] .main {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ------------------------------ 降级：减少动效（§14：短交叉淡化，去掉位移/缩放/弹性） ------------------------------ */
+
+/* 通用收敛：位移/缩放/弹性/循环动画压到 1ms；不透明度与颜色变化保留短淡入 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  /* 保留有助理解的短淡入/淡出（scrim 为纯 opacity；其余 transform 已在下方置空） */
+  .sheet-scrim,
+  .dialog-scrim,
+  .page-enter,
+  .sheet,
+  .dialog,
+  .toast,
+  .feedback-banner,
+  .rating-btn.is-selected,
+  .fade-in,
+  .voice-progress,
+  .pop-in,
+  .stat-num {
+    animation-duration: 200ms !important;
+    animation-timing-function: var(--ease-glass) !important;
+  }
+
+  /* 去掉位移/缩放，只留淡入 */
+  .page-enter,
+  .sheet,
+  .dialog,
+  .toast,
+  .feedback-banner,
+  .pop-in,
+  .stat-num,
+  .voice-progress {
+    transform: none !important;
+  }
+
+  .card:hover,
+  .btn-primary:hover:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+
+[data-reduce-motion='true'] .sheet-scrim,
+[data-reduce-motion='true'] .dialog-scrim,
+[data-reduce-motion='true'] .page-enter,
+[data-reduce-motion='true'] .sheet,
+[data-reduce-motion='true'] .dialog,
+[data-reduce-motion='true'] .toast,
+[data-reduce-motion='true'] .feedback-banner,
+[data-reduce-motion='true'] .rating-btn.is-selected,
+[data-reduce-motion='true'] .fade-in,
+[data-reduce-motion='true'] .voice-progress,
+[data-reduce-motion='true'] .pop-in,
+[data-reduce-motion='true'] .stat-num {
+  animation-duration: 200ms !important;
+  animation-timing-function: var(--ease-glass) !important;
+}
+
+[data-reduce-motion='true'] .page-enter,
+[data-reduce-motion='true'] .sheet,
+[data-reduce-motion='true'] .dialog,
+[data-reduce-motion='true'] .toast,
+[data-reduce-motion='true'] .feedback-banner,
+[data-reduce-motion='true'] .pop-in,
+[data-reduce-motion='true'] .stat-num,
+[data-reduce-motion='true'] .voice-progress {
+  transform: none !important;
+}
+
+[data-reduce-motion='true'] .card:hover,
+[data-reduce-motion='true'] .btn-primary:hover:not(:disabled) {
+  transform: none !important;
+}
+
+/* ============================================================
+   R11 · bug ④ 触控承载 / bug ② 渲染精度与按压反馈
+   - 只动 transform / opacity；不引入固定时长手势硬顶（§3 可中断）
+   ============================================================ */
+
+/* ---- bug ④：中间卡片触控承载 ----
+ * 手写板是主卡片里唯一覆盖大面积的触控画布。app.css 里 .ink-canvas-wrap / .ink-canvas
+ * 静态写死 touch-action:none，手指书写关闭时也会把整板的纵向手势锁死，页面只能从卡片
+ * 两侧 padding 边缘滚动。这里按板内联状态（data-ink-finger-on）纠偏：
+ * 手指书写关闭 → pan-y（整板随手指纵向滚动，整卡 + 边缘都能滑）；
+ * 手指书写开启 → none（板内自行画线，不把滚动交还页面）。
+ * 选择器不依赖边缘 zone，主内容区与边缘同样可起滑。 */
+.ink-canvas-wrap,
+.ink-canvas {
+  touch-action: pan-y;
+}
+.ink-canvas-wrap[data-ink-finger-on='1'] {
+  touch-action: none;
+}
+.ink-canvas-wrap[data-ink-finger-on='1'] .ink-canvas {
+  touch-action: none;
+}
+
+/* ---- bug ②：粒子 / 光效 Canvas 合成层与位图精度 ----
+ * 固定全屏层单独上合成；位图按 DPR × CSS 尺寸（motion-fx.ts resize），CSS 不二次拉伸；
+ * 图像渲染保持自动平滑，避免浏览器把位图降采样放大导致粒子 / 光环发虚。 */
+.recur-fx-canvas {
+  image-rendering: auto;
+  will-change: transform, opacity;
+  contain: layout paint;
+}
+
+/* ---- bug ②：按压反馈补齐（pointerdown 立即响应） ----
+ * 遗漏的可点行 / 卡片补进 :active 收紧；按下 90ms 到位，松手 180ms 临界阻尼回程。 */
+.row-btn:active:not(:disabled),
+.choice-card:active:not(:disabled),
+.variant-card:active:not(:disabled),
+.ai-card:active:not(:disabled),
+.task-card:active:not(:disabled),
+.summary-card:active:not(:disabled),
+.mastery-row:active:not(:disabled),
+.today-row:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-btn:active:not(:disabled),
+  .choice-card:active:not(:disabled),
+  .variant-card:active:not(:disabled),
+  .ai-card:active:not(:disabled),
+  .task-card:active:not(:disabled),
+  .summary-card:active:not(:disabled),
+  .mastery-row:active:not(:disabled),
+  .today-row:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+[data-reduce-motion='true'] .row-btn:active:not(:disabled),
+[data-reduce-motion='true'] .choice-card:active:not(:disabled),
+[data-reduce-motion='true'] .variant-card:active:not(:disabled),
+[data-reduce-motion='true'] .ai-card:active:not(:disabled),
+[data-reduce-motion='true'] .task-card:active:not(:disabled),
+[data-reduce-motion='true'] .summary-card:active:not(:disabled),
+[data-reduce-motion='true'] .mastery-row:active:not(:disabled),
+[data-reduce-motion='true'] .today-row:active:not(:disabled) {
+  transform: none !important;
+}

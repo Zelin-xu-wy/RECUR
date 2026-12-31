@@ -1,0 +1,83 @@
+{
+  "name": "天津单招2027复习资料统一交付",
+  "status": "ready",
+  "generated_at": "2026-12-26T06:50:33+08:00",
+  "delivery_root": "./",
+  "banks": [
+    {
+      "subject": "语文",
+      "file": "content/banks/chinese.json",
+      "question_count": 867,
+      "paper_count": 26,
+      "version": "v3",
+      "audit_status": "PASS（独立复核0阻断）"
+    },
+    {
+      "subject": "数学",
+      "file": "content/banks/math.json",
+      "question_count": 1934,
+      "paper_count": 60,
+      "version": "5.2.0",
+      "audit_status": "PASS（AUDIT-20261226-009）"
+    },
+    {
+      "subject": "英语",
+      "file": "content/banks/english.json",
+      "question_count": 3471,
+      "paper_count": 38,
+      "version": "v2.0（2026-12-25 整改版）",
+      "audit_status": "PASS_WITH_MINOR"
+    },
+    {
+      "subject": "英语·历史题型库",
+      "file": "content/banks/english_history.json",
+      "question_count": 1342,
+      "paper_count": 27,
+      "version": "archived（2027考纲外，仅参考）",
+      "audit_status": "ARCHIVED（随英语题库复审 PASS_WITH_MINOR）"
+    },
+    {
+      "subject": "物理",
+      "file": "content/banks/physics.json",
+      "question_count": 822,
+      "paper_count": 0,
+      "version": "2.0.0",
+      "audit_status": "PASS_WITH_MINOR（第二轮独立复审）"
+    },
+    {
+      "subject": "机械基础",
+      "file": "content/banks/machine.json",
+      "question_count": 600,
+      "paper_count": 0,
+      "version": "2027.1-rectified",
+      "audit_status": "PASS_WITH_MINOR（整改后独立审计）"
+    }
+  ],
+  "voice_library": {
+    "folders": [
+      {
+        "folder": "01_48个音标",
+        "wav_count": 49,
+        "index_rows_checked": 48
+      },
+      {
+        "folder": "02_考纲词汇",
+        "wav_count": 205,
+        "index_rows_checked": 3674
+      },
+      {
+        "folder": "03_辨音题词汇",
+        "wav_count": 108,
+        "index_rows_checked": 1507
+      },
+      {
+        "folder": "04_书面表达",
+        "wav_count": 60,
+        "index_rows_checked": 60
+      }
+    ],
+    "total_files": 493,
+    "total_wav": 422,
+    "audio_format": "44.1kHz / 双声道 / 16bit PCM WAV"
+  }
+}

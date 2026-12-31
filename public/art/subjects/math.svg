@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="数学插画">
+  <defs>
+    <radialGradient id="m-bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#0066cc" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0066cc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="m-line" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0066cc"/>
+      <stop offset="100%" stop-color="#1f7a46"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="240" fill="url(#m-bg)"/>
+  <ellipse cx="160" cy="128" rx="118" ry="78" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+  <!-- 坐标轴 -->
+  <line x1="64" y1="160" x2="262" y2="160" stroke="#666666" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="160" y1="62" x2="160" y2="198" stroke="#666666" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M262 160 l-9 -4 v8 z" fill="#666666"/>
+  <path d="M160 62 l-4 9 h8 z" fill="#666666"/>
+  <!-- 抛物线 -->
+  <path d="M104 172 Q160 64 216 172" fill="none" stroke="url(#m-line)" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- 三角形 -->
+  <polygon points="196,152 248,152 222,108" fill="rgba(31,122,70,0.10)" stroke="#1f7a46" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- 关键点 -->
+  <circle cx="160" y="96" r="4" fill="#0066cc"/>
+  <circle cx="104" y="172" r="3.4" fill="#0066cc"/>
+  <circle cx="216" y="172" r="3.4" fill="#0066cc"/>
+  <circle cx="222" y="108" r="3.4" fill="#1f7a46"/>
+  <!-- 刻度短线 -->
+  <g stroke="#e0e0e0" stroke-width="1">
+    <line x1="96" y1="160" x2="96" y2="166"/>
+    <line x1="128" y1="160" x2="128" y2="166"/>
+    <line x1="192" y1="160" x2="192" y2="166"/>
+    <line x1="224" y1="160" x2="224" y2="166"/>
+  </g>
+  <text x="270" y="164" font-family="SF Pro Text, PingFang SC, system-ui" font-size="12" fill="#666666">x</text>
+  <text x="166" y="58" font-family="SF Pro Text, PingFang SC, system-ui" font-size="12" fill="#666666">y</text>
+</svg>

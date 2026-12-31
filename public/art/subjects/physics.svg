@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="物理插画">
+  <defs>
+    <radialGradient id="p-bg" cx="50%" cy="44%" r="68%">
+      <stop offset="0%" stop-color="#1f7a46" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#1f7a46" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="p-ball" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0066cc"/>
+      <stop offset="100%" stop-color="#2997ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="240" fill="url(#p-bg)"/>
+  <ellipse cx="160" cy="128" rx="116" ry="76" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+  <!-- 斜面与底座 -->
+  <line x1="72" y1="178" x2="248" y2="178" stroke="#666666" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="84" y1="178" x2="226" y2="98" stroke="#666666" stroke-width="2" stroke-linecap="round"/>
+  <line x1="84" y1="178" x2="120" y2="178" stroke="#666666" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- 小球 -->
+  <circle cx="152" cy="132" r="16" fill="url(#p-ball)" opacity="0.92"/>
+  <circle cx="147" cy="127" r="4" fill="#ffffff" opacity="0.5"/>
+  <!-- 入射光/力线 -->
+  <g stroke="#0066cc" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 5" opacity="0.7">
+    <line x1="236" y1="70" x2="168" y2="120"/>
+    <line x1="252" y1="96" x2="172" y2="128"/>
+  </g>
+  <!-- 波形 -->
+  <path d="M72 74 q16 -16 32 0 t32 0 t32 0" fill="none" stroke="#1f7a46" stroke-width="2" stroke-linecap="round"/>
+  <!-- 刻度斜线 -->
+  <g stroke="#e0e0e0" stroke-width="1">
+    <line x1="98" y1="168" x2="106" y2="162"/>
+    <line x1="116" y1="157" x2="124" y2="151"/>
+    <line x1="134" y1="146" x2="142" y2="140"/>
+    <line x1="152" y1="135" x2="160" y2="129"/>
+  </g>
+  <circle cx="236" cy="70" r="3.4" fill="#0066cc"/>
+  <circle cx="252" cy="96" r="3.4" fill="#0066cc"/>
+</svg>

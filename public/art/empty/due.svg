@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="无到期复习插画">
+  <defs>
+    <radialGradient id="du-bg" cx="50%" cy="42%" r="66%">
+      <stop offset="0%" stop-color="#0066cc" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#0066cc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="200" fill="url(#du-bg)"/>
+  <ellipse cx="120" cy="104" rx="86" ry="58" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+  <!-- 勾选日历 -->
+  <rect x="78" y="78" width="72" height="58" rx="10" fill="#ffffff" stroke="#0066cc" stroke-width="1.8"/>
+  <rect x="78" y="78" width="72" height="15" rx="7" fill="rgba(0,102,204,0.10)"/>
+  <circle cx="114" cy="116" r="14" fill="rgba(31,122,70,0.12)" stroke="#1f7a46" stroke-width="1.8"/>
+  <path d="M108 116 l4 4 8 -9" fill="none" stroke="#1f7a46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 休憩星点 -->
+  <g fill="#1f7a46" opacity="0.75">
+    <path d="M158 86 l2.4 5 5.4.8 -3.9 3.8.9 5.4 -4.8-2.5 -4.8 2.5.9-5.4 -3.9-3.8 5.4-.8 z"/>
+  </g>
+  <circle cx="170" cy="128" r="3.2" fill="#995200" opacity="0.6"/>
+  <circle cx="66" cy="120" r="2.8" fill="#0066cc" opacity="0.5"/>
+</svg>

@@ -1,0 +1,66 @@
+{
+  "built_at": "2026-12-26T13:42:31.501Z",
+  "banks": [
+    {
+      "subject": "语文",
+      "file": "banks/chinese.json",
+      "questions": 867,
+      "papers": 26,
+      "bytes": 1785819,
+      "sha256": "a67dc4213a99bd8b781c9080d4e1fe50e7346b74229ecafee3ec5cb9e71158e6",
+      "audit": "PASS（独立复核0阻断）"
+    },
+    {
+      "subject": "数学",
+      "file": "banks/math.json",
+      "questions": 1934,
+      "papers": 60,
+      "bytes": 4423593,
+      "sha256": "3789279b358c09c1ee51c8017515bbf4ecbb86cf39fc47f00f59e94635cfa173",
+      "audit": "PASS（AUDIT-20261226-009）"
+    },
+    {
+      "subject": "英语",
+      "file": "banks/english.json",
+      "questions": 3471,
+      "papers": 38,
+      "bytes": 10742236,
+      "sha256": "17b101310714622aab610ff42766942edc3dec9d182bdbb1986db74642a3c72b",
+      "audit": "PASS_WITH_MINOR"
+    },
+    {
+      "subject": "英语·历史题型库",
+      "file": "banks/english_history.json",
+      "questions": 1342,
+      "papers": 27,
+      "bytes": 3113878,
+      "sha256": "c38d8749ee559bcb9c0610b7850a051a49dbf8519f397dc35ded37a8b3f52a3c",
+      "audit": "ARCHIVED（随英语题库复审 PASS_WITH_MINOR）"
+    },
+    {
+      "subject": "物理",
+      "file": "banks/physics.json",
+      "questions": 822,
+      "papers": 0,
+      "bytes": 2583460,
+      "sha256": "10558f83a41cb323570b52fb3c2e9cde58313464d830265e0fe8547c8ccf2e82",
+      "audit": "PASS_WITH_MINOR（第二轮独立复审）"
+    },
+    {
+      "subject": "机械基础",
+      "file": "banks/machine.json",
+      "questions": 600,
+      "papers": 0,
+      "bytes": 1178805,
+      "sha256": "597e8cadba7b1e2bc7ad49252eb773180b98416ec13382901c28146d103c0012",
+      "audit": "PASS_WITH_MINOR（整改后独立审计）"
+    }
+  ],
+  "voice": {
+    "totalRows": 5289,
+    "uniqueWavReferenced": 421,
+    "missingWav": 0
+  },
+  "fonts": 11,
+  "open_source_note": "字体已替换为 OFL：Inter Variable + Noto Sans SC（public/fonts/OFL-*.txt）；题库与语音索引仍见 OPEN-SOURCE-REVIEW.md 的待确认项。"
+}

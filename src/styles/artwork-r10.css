@@ -1,0 +1,117 @@
+/* ============================================================
+   RECUR · Round 10 视觉素材接线（route 背景插画 / 纹理 / 工具类）
+   素材来源：public/art-r10/（18 PNG）、public/textures-r10/（12 PNG）
+   清单：public/artwork-manifest.json → round10
+   红线：只做低对比装饰，pointer-events:none（沿用 .artwork-backdrop），
+        不遮挡内容；reduce-transparency / reduce-motion / dark 有降级；
+        不新增动画（r10 动效在 motion-r10.css / MotionR10.tsx）。
+   ============================================================ */
+
+/* ---------- 1. route 专属背景插画（替换 .artwork-backdrop__mesh 的 mesh） ---------- */
+
+.app[data-route='today'] { --art-r10-route: url('/art-r10/route-today.png'); --art-r10-tex: url('/textures-r10/paper-fiber-r10.png'); }
+.app[data-route='bank'] { --art-r10-route: url('/art-r10/route-bank.png'); --art-r10-tex: url('/textures-r10/blueprint-grid-r10.png'); }
+.app[data-route='mistakes'] { --art-r10-route: url('/art-r10/route-mistakes.png'); --art-r10-tex: url('/textures-r10/watercolor-wash-r10.png'); }
+.app[data-route='practice'] { --art-r10-route: url('/art-r10/route-practice.png'); --art-r10-tex: url('/textures-r10/carbon-weave-r10.png'); }
+.app[data-route='review'] { --art-r10-route: url('/art-r10/route-review.png'); --art-r10-tex: url('/textures-r10/circuit-r10.png'); }
+.app[data-route='mastery'] { --art-r10-route: url('/art-r10/route-review.png'); --art-r10-tex: url('/textures-r10/circuit-r10.png'); }
+.app[data-route='me'] { --art-r10-route: url('/art-r10/route-me.png'); --art-r10-tex: url('/textures-r10/leather-r10.png'); }
+.app[data-route='voice'] { --art-r10-route: url('/art-r10/route-voice.png'); --art-r10-tex: url('/textures-r10/frost-glass-r10.png'); }
+.app[data-route='records'] { --art-r10-route: url('/art-r10/route-records.png'); --art-r10-tex: url('/textures-r10/blackboard-r10.png'); }
+.app[data-route='study'] { --art-r10-route: url('/art-r10/route-records.png'); --art-r10-tex: url('/textures-r10/blackboard-r10.png'); }
+
+.app[data-route] .artwork-backdrop__mesh {
+  background-image: var(--art-r10-route, var(--art-mesh));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  /* bug⑤ 去噪点：路线插画压淡到只留色调区分，不再露出烘焙底色与深色团块 */
+  opacity: var(--art-r10-route-opacity, 0.13);
+}
+
+.app[data-route] .artwork-backdrop__tile {
+  background-image: var(--art-r10-tex, var(--art-tile));
+  background-size: 512px 512px;
+  background-repeat: repeat;
+  /* bug⑤ 去噪点：重复纹理砖（纤维/线路/编织/皮革等）几乎隐去，避免脏杂纹理 */
+  opacity: var(--art-r10-tex-opacity, 0.03);
+}
+
+/* 深色主题：压更低，避免彩度抢内容 */
+[data-theme='dark'].app[data-route] .artwork-backdrop__mesh { opacity: 0.10; }
+[data-theme='dark'].app[data-route] .artwork-backdrop__tile { opacity: 0; }
+
+/* 专注全屏时只留极淡纹理，保证答题区干净 */
+.app[data-route][data-focus-full='true'] .artwork-backdrop__mesh { opacity: 0.05; }
+
+/* 减少透明度：直接收起 r10 层，回退到旧 mesh/纹理 */
+.app[data-route][data-reduce-transparency='true'] .artwork-backdrop__mesh,
+.app[data-route][data-reduce-transparency='true'] .artwork-backdrop__bokeh,
+.app[data-route][data-reduce-transparency='true'] .artwork-backdrop__tile {
+  background-image: none;
+  opacity: 0;
+}
+
+/* 系统 prefers-reduced-transparency 同样收起 r10 装饰层（与手动开关链路对齐） */
+@media (prefers-reduced-transparency: reduce) {
+  .app[data-route] .artwork-backdrop__mesh,
+  .app[data-route] .artwork-backdrop__bokeh,
+  .app[data-route] .artwork-backdrop__tile {
+    background-image: none;
+    opacity: 0;
+  }
+}
+
+/* 旧浏览器不支持 :is 时不影响；此处无需额外规则 */
+
+/* ---------- 2. 素材工具类（与 artwork-manifest.json round10 cssClass 对齐） ---------- */
+
+[class*='art-r10-hero-'],
+[class*='art-r10-route-'],
+[class*='art-r10-accent-'],
+[class*='art-r10-tex-'] {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  pointer-events: none;
+}
+
+.art-r10-hero-math { background-image: url('/art-r10/hero-math.png'); }
+.art-r10-hero-physics { background-image: url('/art-r10/hero-physics.png'); }
+.art-r10-hero-machine { background-image: url('/art-r10/hero-machine.png'); }
+.art-r10-hero-english { background-image: url('/art-r10/hero-english.png'); }
+.art-r10-hero-chinese { background-image: url('/art-r10/hero-chinese.png'); }
+
+.art-r10-route-today { background-image: url('/art-r10/route-today.png'); }
+.art-r10-route-bank { background-image: url('/art-r10/route-bank.png'); }
+.art-r10-route-mistakes { background-image: url('/art-r10/route-mistakes.png'); }
+.art-r10-route-practice { background-image: url('/art-r10/route-practice.png'); }
+.art-r10-route-review { background-image: url('/art-r10/route-review.png'); }
+.art-r10-route-me { background-image: url('/art-r10/route-me.png'); }
+.art-r10-route-voice { background-image: url('/art-r10/route-voice.png'); }
+.art-r10-route-records { background-image: url('/art-r10/route-records.png'); }
+
+.art-r10-accent-orbit { background-image: url('/art-r10/accent-orbit.png'); }
+.art-r10-accent-stack { background-image: url('/art-r10/accent-stack.png'); }
+.art-r10-accent-wave { background-image: url('/art-r10/accent-wave.png'); }
+.art-r10-accent-nodes { background-image: url('/art-r10/accent-nodes.png'); }
+.art-r10-accent-lattice { background-image: url('/art-r10/accent-lattice.png'); }
+
+.art-r10-tex-paper { background-image: url('/textures-r10/paper-fiber-r10.png'); }
+.art-r10-tex-brushed-steel { background-image: url('/textures-r10/brushed-steel-r10.png'); }
+.art-r10-tex-anodized { background-image: url('/textures-r10/anodized-aluminum-r10.png'); }
+.art-r10-tex-frost { background-image: url('/textures-r10/frost-glass-r10.png'); }
+.art-r10-tex-carbon { background-image: url('/textures-r10/carbon-weave-r10.png'); }
+.art-r10-tex-circuit { background-image: url('/textures-r10/circuit-r10.png'); }
+.art-r10-tex-blueprint { background-image: url('/textures-r10/blueprint-grid-r10.png'); }
+.art-r10-tex-blackboard { background-image: url('/textures-r10/blackboard-r10.png'); }
+.art-r10-tex-leather { background-image: url('/textures-r10/leather-r10.png'); }
+.art-r10-tex-watercolor { background-image: url('/textures-r10/watercolor-wash-r10.png'); }
+.art-r10-tex-holographic { background-image: url('/textures-r10/holographic-foil-r10.png'); }
+.art-r10-tex-wood { background-image: url('/textures-r10/wood-grain-r10.png'); }
+/* r15 override: 彻底隐藏背景重复纹理与 bokeh 方块，只保留极淡柔光 route 色调 */
+.artwork-backdrop__tile,
+.app[data-route] .artwork-backdrop__tile,
+.artwork-backdrop__bokeh,
+.app[data-route] .artwork-backdrop__bokeh { display: none !important; opacity: 0 !important; }
+.app[data-route] .artwork-backdrop__mesh { opacity: 0.07 !important; filter: blur(48px) saturate(1.05) !important; }

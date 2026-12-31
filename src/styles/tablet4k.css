@@ -1,0 +1,782 @@
+/* ============================================================
+   RECUR · 4K 平板专属适配（1024dp+ / DPR 2.5）
+   目标设备：2560×3840 @400dpi（CSS 视口 1024×1536dp 竖 / 1536×1024dp 横，DPR 2.5）
+   生效范围：只在 (min-width: 1024px) 及以上；不触碰 390/520/800/900 既有断点。
+   内容：流体字号（clamp/vw）、内容限宽居中、横屏多栏（侧栏 + 主区 + 右栏 / facets 双列）、
+        竖屏单栏、触控目标 ≥48dp、安全区 insets、高分玻璃不发虚。
+   ============================================================ */
+
+/* ---------- 1024dp+ 通用：字号 / 触控 / 安全区 ---------- */
+@media (min-width: 1024px) {
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+
+    /* 流体字号：1024 → 1536+ 放大；最小不低于电话端的可读底线 */
+    --text-h1: clamp(40px, 2.9vw + 10px, 56px);
+    --text-h2: clamp(28px, 1.8vw + 10px, 38px);
+    --text-h3: clamp(21px, 1.2vw + 9px, 27px);
+    --text-lead: clamp(19px, 1.0vw + 9px, 23px);
+    --text-body: 18px;
+    --text-caption: 15px;
+    --text-micro: 13px;
+
+    /* 间距随 4K 放大 */
+    --sp-4: 20px;
+    --sp-5: 28px;
+    --sp-6: 36px;
+    --sp-7: 56px;
+    --sp-8: 72px;
+
+    /* 内容最大宽度（居中） */
+    --content-max: 1240px;
+  }
+
+  html {
+    font-size: 17px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: 1.6;
+    /* 横屏时左右安全区（挖孔/手势条） */
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+  }
+
+  /* 玻璃材质：平板与手机走同一套 --glass-filter* token（不再单独写死 blur，否则折射被糊没） */
+
+
+  /* ---- 页面框架：限宽 + 居中 ---- */
+  .main,
+  .app[data-layout='win'] .main,
+  .app[data-layout='tablet-h'] .main {
+    width: 100%;
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding: 40px 52px 88px;
+  }
+  .main:has(.page-library),
+  .main:has(.page-mastery) {
+    max-width: calc(var(--content-max) + 80px);
+  }
+
+  .page-head { margin-bottom: 32px; }
+  .page-h1 { margin-bottom: 14px; }
+  .page-head .lead { max-width: 60ch; }
+
+  .h1, .app[data-layout='win'] .today-head .h1 { font-size: var(--text-h1); }
+  .h2 { font-size: var(--text-h2); }
+  .h3 { font-size: var(--text-h3); }
+  .lead { font-size: var(--text-lead); }
+
+  /* ---- 触控目标 ≥48dp（1024dp+ 专项抬高） ---- */
+  .btn { min-height: 52px; padding: 0 26px; font-size: 18px; }
+  .btn-sm { min-height: 48px; padding: 0 20px; font-size: 17px; }
+  .btn-icon { min-width: 48px; min-height: 48px; }
+  .nav-item { min-height: 52px; font-size: 18px; padding-block: 12px; }
+  .chip { min-height: 32px; font-size: 14px; padding: 4px 12px; }
+  .chip-click, .filter-chip, .segmented-item { min-height: 48px; font-size: 16px; }
+  .filter-chip { padding: 8px 16px; }
+  .segmented-item { padding: 10px 18px; }
+  .link-btn { min-height: 44px; font-size: 17px; }
+  .back-link { min-height: 48px; font-size: 17px; }
+  .input, select.input, textarea.input { min-height: 52px; font-size: 18px; padding: 12px 16px; }
+  .search-box { min-height: 52px; }
+  .search-box input { font-size: 18px; }
+  .sheet-close, .dialog-close { min-width: 48px; min-height: 48px; }
+  .menu-item { min-height: 56px; font-size: 18px; }
+
+  /* ---- 内容卡片 / 列表 ---- */
+  .card { padding: 28px 32px; border-radius: 22px; }
+  .section { margin-top: 40px; }
+  .section-title { font-size: 19px; margin-bottom: 8px; }
+  .section-title .count { min-width: 26px; height: 26px; font-size: 13px; }
+
+  .row { padding: 18px 0; min-height: 64px; gap: 20px; }
+  .row-title { font-size: clamp(18px, 0.5vw + 13px, 22px); line-height: 1.5; }
+  .row-sub { font-size: 15px; }
+  .row-chev { width: 22px; height: 22px; }
+
+  .list .row-title .katex { font-size: 1.04em; }
+  .clamp-1 { line-height: 1.55; }
+
+  .weekly-num { font-size: 34px; }
+  .weekly-label { font-size: 15px; }
+
+  /* 题目卡 / 选项 / 题干（练习、流程、错题详情） */
+  .q-stem, .q-title, .stem, .quiz-stem { font-size: clamp(20px, 0.8vw + 13px, 24px); line-height: 1.6; }
+  .option-row, .opt-row, .choice { min-height: 64px; font-size: 18px; }
+
+  /* 底部操作条 / 弹层：避开手势条 */
+  .actionbar { padding-bottom: calc(16px + var(--safe-bottom)); }
+  .sheet, .dialog { max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 48px); }
+  .toast { bottom: calc(24px + var(--safe-bottom)); }
+
+  /* ---- 题库页：筛选双列 + 卡片更宽松 ---- */
+  .page-bank { gap: 22px; }
+  .bank-stats { padding: 18px 22px; gap: 28px; }
+  .bank-stat-num { font-size: clamp(24px, 1.4vw + 8px, 32px); }
+  .bank-stat-label, .bank-diff, .bank-meta { font-size: 14px; }
+  .bank-facets { gap: 10px; }
+  .facet-label { font-size: 15px; min-width: 3.2em; padding-top: 12px; }
+  .bank-list { gap: 12px; }
+  .bank-detail { padding: 32px 36px; gap: 22px; }
+  .bank-detail-stem { font-size: clamp(20px, 0.8vw + 13px, 24px); }
+  .bank-detail-answer, .bank-explain-text, .bank-passage-text { font-size: 18px; line-height: 1.7; }
+  .bank-detail-actions .btn { min-height: 52px; }
+
+  /* ---- 语音页：音标卡更大、范文两栏 ---- */
+  .voice-page { gap: 24px; }
+  .voice-desc { font-size: var(--text-lead); max-width: 64ch; }
+  .voice-phon-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+  /* 圆形喇叭按钮与文字主按钮分开写：旧规则 .voice-btn{min-height:52px;padding:0 22px} 把 44px 的圆形按钮
+     撑成「定宽 44 + 左右各 22 内距」→ 内容区被挤到右侧（CDP 实测按钮中心 514 vs 图标中心 523）。
+     圆形按钮：定宽定高 + padding 0 + place-items:center；padding 只给文字主按钮 .voice-btn-primary。 */
+  .voice-btn { width: 52px; height: 52px; min-height: 0; padding: 0; font-size: 18px; justify-items: center; align-items: center; }
+  .voice-btn svg { display: block; margin: 0; }
+  .voice-btn-primary { min-height: 52px; font-size: 18px; padding: 0 24px; }
+  .voice-icon-btn { min-width: 48px; min-height: 48px; }
+  .voice-row { min-height: 60px; font-size: 18px; padding-block: 14px; }
+  .voice-letter { min-width: 48px; min-height: 48px; font-size: 18px; }
+  .voice-writing-item { min-height: 60px; font-size: 18px; }
+  .voice-chip { min-height: 36px; font-size: 14px; }
+  .voice-anchors a, .voice-anchors .voice-anchor-btn { min-height: 44px; font-size: 16px; }
+
+  /* ---- 错题本 / 掌握度 / 我的 列表行 ---- */
+  .book-row { min-height: 64px; padding: 16px 12px 16px 6px; gap: 14px; }
+  .book-row-title { font-size: clamp(18px, 0.4vw + 14px, 21px); line-height: 1.5; }
+  .book-toolbar, .book-lead { font-size: 17px; }
+  .mastery-row { min-height: 64px; font-size: 18px; }
+}
+
+/* ---------- 竖屏 1024–1359（平板竖 1024×1536）：单栏，隐藏右栏让主区铺满 ---------- */
+@media (min-width: 1024px) and (max-width: 1359px) {
+  .rail { display: none; }
+  .app[data-layout='tablet-h'] .main {
+    max-width: 100%;
+    padding: 36px 44px 88px;
+  }
+  /* 竖屏时侧栏保留图标轨道（84px），图标与触控区放大到 48dp */
+  .app[data-layout='tablet-h'] .sidenav {
+    width: 88px;
+    padding: 22px 8px 18px;
+  }
+  .app[data-layout='tablet-h'] .nav-item {
+    min-width: 56px;
+    min-height: 56px;
+    justify-content: center;
+  }
+  /* 竖屏：题库筛选双列铺开 */
+  .bank-facets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; align-items: start; }
+  /* 竖屏：范文列表与朗读器单栏（保留可读宽度） */
+  .voice-writing-layout, .voice-writing-split { grid-template-columns: 1fr; }
+}
+
+/* ---------- 横屏 / 宽屏 ≥1360（平板横 1536×1024，layout='win'）：多栏铺开 ---------- */
+@media (min-width: 1360px) {
+  :root {
+    --sidenav-win: 248px;
+    --rail-win: 268px;
+    --content-max: 1200px;
+  }
+
+  .sidenav { padding: 30px 18px 24px; }
+  .brand-name { font-size: 25px; }
+  .brand-sub { font-size: 13px; }
+  .nav-item { min-height: 56px; font-size: 19px; gap: 14px; }
+  .nav-item svg { width: 24px; height: 24px; }
+
+  /* 主区 + 右栏三栏并排：内容限宽居中 */
+  .main { padding: 44px 52px 96px; }
+  /* A 轮（2026-12-29）：右栏收窄 336→268，给主内容让出 ≥60px；padding/gap 同步收紧，玻璃/折射 token 不动 */
+  .rail { padding: 40px 20px 40px 0; width: var(--rail-win); }
+  .rail-inner { top: 40px; gap: 24px; }
+  .rail-title { font-size: 17px; }
+  .rail-rule-list li { font-size: 15px; line-height: 1.55; }
+
+  /* 今日页：今日到期卡 + 列表与右栏并排，已由 App 结构保证（sidenav | main | rail） */
+  .today-head .h1 { font-size: clamp(44px, 3vw + 8px, 58px); }
+  .today-lead { max-width: 44ch; }
+
+  /* 题库页：筛选区双列，列表区占满；详情卡宽松 */
+  .bank-facets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 32px; align-items: start; }
+  .bank-facets .bank-topics { grid-column: 1 / -1; }
+
+  /* 语音页：音标 5 列，考纲词汇/辨音列表更宽 */
+  .voice-phon-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .voice-writing-layout, .voice-writing-split { grid-template-columns: 340px minmax(0, 1fr); gap: 32px; }
+
+  /* 错题本 / 掌握度 分栏页：主列表与详情并排时给足宽度 */
+  .page-library.is-split, .book-split { gap: 28px; }
+}
+
+/* ---------- 高分屏（DPR ≥ 2）：1px 描边/玻璃更锐利 ---------- */
+@media (min-width: 1024px) and (min-resolution: 2dppx) {
+  .card, .glass, .sidenav, .rail { border-width: 0.5px; }
+  .katex { text-rendering: geometricPrecision; }
+}
+
+/* ---------- 深色主题：平板玻璃同样走 --glass-filter* token，不单独覆盖 blur ---------- */
+
+/* 平板/横屏没有 topbar：滚动内容进入状态栏区域时加顶部渐隐遮罩，避免文字贴脸。
+   坑（2026-12-27 平板实测）：遮罩曾挂在 .app::before 上，把 glass.css 的底层彩色光斑层整个顶掉
+   （同选择器 + 更高优先级），平板背后全白 → 玻璃没东西可折 → 看起来像「关了液态玻璃」。
+   遮罩改用 ::after，::before 留给光斑。 */
+.app[data-layout='win']::after,
+.app[data-layout='tablet-h']::after,
+.app[data-layout='tablet-v']::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--safe-top) + 14px);
+  background: linear-gradient(to bottom, var(--canvas) 0%, var(--canvas) 55%, transparent 100%);
+  pointer-events: none;
+  z-index: 70;
+}
+
+/* ============================================================
+   1.2.0-8 平板液态玻璃「拉满」（iOS 26 Liquid Glass 方向，按 4K 尺寸调，不降级）
+   - 之前：平板与手机共用同一套 token（blur 3px / 白 0.05 / 强档 SX24·SY16）+ 光斑层固定 600×500px，
+     在 1536px 宽屏上只盖住四角、玻璃背后几乎没颜色可折 → 大面上看起来很平、精致度远不如手机。
+   - 现在：① 光斑按视口放大铺满 + 中间补两团；② blur 3→5px、saturate 110→150%、brightness 1.01→1.03；
+     ③ 折射换宽档（SX30·SY20·turb2.2），弱/极弱档各上一档；④ 白雾底峰值 0.15（≤0.2）、外投影更深更柔；
+     ⑤ 流内 .card 在平板也进玻璃层（4px 低模糊 + 弱档折射）；作答正文/任务卡/小结卡仍实底。
+   - 减少透明（data-reduce-transparency）与 prefers-reduced-transparency 时全部回退，不破坏可访问性。
+   ============================================================ */
+@media (min-width: 1024px) {
+  .app[data-layout='win']::before,
+  .app[data-layout='tablet-h']::before,
+  .app[data-layout='tablet-v']::before {
+    /* bug⑤ 去杂色：只保留四角柔光，去掉中间团块与高饱和色斑，透明度整体压低 */
+    background:
+      radial-gradient(1050px 860px at 4% 0%, rgba(124, 168, 255, 0.20), transparent 68%),
+      radial-gradient(980px 820px at 96% 6%, rgba(186, 142, 255, 0.18), transparent 68%),
+      radial-gradient(980px 840px at 8% 98%, rgba(104, 220, 219, 0.14), transparent 68%),
+      radial-gradient(960px 830px at 94% 98%, rgba(255, 158, 208, 0.14), transparent 68%);
+  }
+  .app[data-theme='dark'][data-layout='win']::before,
+  .app[data-theme='dark'][data-layout='tablet-h']::before,
+  .app[data-theme='dark'][data-layout='tablet-v']::before {
+    background:
+      radial-gradient(1050px 860px at 4% 0%, rgba(58, 112, 232, 0.22), transparent 68%),
+      radial-gradient(980px 820px at 96% 6%, rgba(126, 72, 214, 0.20), transparent 68%),
+      radial-gradient(980px 840px at 8% 98%, rgba(34, 168, 166, 0.14), transparent 68%),
+      radial-gradient(960px 830px at 94% 98%, rgba(206, 66, 142, 0.12), transparent 68%);
+  }
+
+  .app[data-layout='win'],
+  .app[data-layout='tablet-h'],
+  .app[data-layout='tablet-v'] {
+    --glass-blur: blur(5px) saturate(150%) brightness(1.03);
+    --glass-refract: url(#recur-glass-refract-wide);
+    --glass-refract-soft: url(#recur-glass-refract);
+    --glass-refract-quiet: url(#recur-glass-refract-soft);
+    --glass-filter: var(--glass-blur) var(--glass-refract);
+    --glass-filter-actionbar: var(--glass-blur) var(--glass-refract);
+    --glass-filter-tabbar: blur(4px) saturate(140%) brightness(1.02) url(#recur-glass-refract-soft);
+    --glass-filter-sheet: blur(4px) saturate(140%) brightness(1.02) url(#recur-glass-refract-quiet);
+    --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0.02) 64%, rgba(255, 255, 255, 0.10) 100%);
+    --glass-bg-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.09) 55%, rgba(255, 255, 255, 0.13) 100%);
+    --glass-shadow: 0 26px 60px rgba(31, 45, 80, 0.24), 0 8px 18px rgba(31, 45, 80, 0.12);
+  }
+  .app[data-theme='dark'][data-layout='win'],
+  .app[data-theme='dark'][data-layout='tablet-h'],
+  .app[data-theme='dark'][data-layout='tablet-v'] {
+    --glass-bg: linear-gradient(135deg, rgba(70, 70, 80, 0.24) 0%, rgba(40, 40, 46, 0.10) 55%, rgba(62, 62, 74, 0.18) 100%);
+    --glass-bg-strong: linear-gradient(135deg, rgba(80, 80, 92, 0.28) 0%, rgba(46, 46, 54, 0.14) 100%);
+    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.07), 0 18px 44px rgba(0, 0, 0, 0.42);
+  }
+
+  /* 流内卡片进玻璃层（低模糊 4px + 弱档折射）；实底名单（作答/小结/任务卡/空态）显式豁免 */
+  .app[data-layout='win'] .card,
+  .app[data-layout='tablet-h'] .card,
+  .app[data-layout='tablet-v'] .card {
+    -webkit-backdrop-filter: blur(4px) saturate(140%) brightness(1.02) url(#recur-glass-refract-soft);
+    backdrop-filter: blur(4px) saturate(140%) brightness(1.02) url(#recur-glass-refract-soft);
+  }
+  .app[data-layout='win'] .card:is(.task-card, .summary-card, .state-card, .book-empty, .detail-card),
+  .app[data-layout='tablet-h'] .card:is(.task-card, .summary-card, .state-card, .book-empty, .detail-card),
+  .app[data-layout='tablet-v'] .card:is(.task-card, .summary-card, .state-card, .book-empty, .detail-card) {
+    background: var(--surface-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .app[data-layout='win'] .practice-main,
+  .app[data-layout='win'] .side-note,
+  .app[data-layout='win'] .detail-placeholder,
+  .app[data-layout='tablet-h'] .practice-main,
+  .app[data-layout='tablet-h'] .side-note,
+  .app[data-layout='tablet-h'] .detail-placeholder,
+  .app[data-layout='tablet-v'] .practice-main,
+  .app[data-layout='tablet-v'] .side-note,
+  .app[data-layout='tablet-v'] .detail-placeholder {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* 减少透明：平板 token 回退实底（覆盖上面的平板 token，且不回退到手机模糊） */
+  .app[data-reduce-transparency='true'][data-layout='win'],
+  .app[data-reduce-transparency='true'][data-layout='tablet-h'],
+  .app[data-reduce-transparency='true'][data-layout='tablet-v'] {
+    --glass-bg: var(--surface-solid);
+    --glass-bg-strong: var(--surface-solid);
+    --glass-border: var(--hairline);
+    --glass-blur: none;
+    --glass-filter: none;
+    --glass-filter-actionbar: none;
+    --glass-filter-tabbar: none;
+    --glass-filter-sheet: none;
+    --glass-refract: none;
+    --glass-refract-soft: none;
+    --glass-refract-quiet: none;
+    --glass-spec: none;
+  }
+  .app[data-reduce-transparency='true'][data-layout='win'] .card,
+  .app[data-reduce-transparency='true'][data-layout='tablet-h'] .card,
+  .app[data-reduce-transparency='true'][data-layout='tablet-v'] .card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface-solid);
+  }
+  .app[data-reduce-transparency='true'][data-layout='win'] .card::before,
+  .app[data-reduce-transparency='true'][data-layout='tablet-h'] .card::before,
+  .app[data-reduce-transparency='true'][data-layout='tablet-v'] .card::before {
+    background: none;
+    box-shadow: none;
+    opacity: 0;
+  }
+}
+
+/* 系统 reduce-transparency 的平板 override 统一放在文件后段（批次5 玻璃规则之后）：
+   选择器与玻璃规则同构（含 :not([data-reduce-transparency]) + [data-layout]），
+   特异性 0,4,0 / 0,4,1，与玻璃规则持平且文件顺序在后，平局胜出；见文末 G-1-r 块。 */
+
+/* ============================================================
+   W1 · 练习页平板横屏三栏 + 展开态沉浸演算 + 题干摘要 + 对比度 + 控件尺寸
+   作用域：仅 .page-practice（不碰全站 .card / 其它页）；断点 min-width:1360px（win / 平板横 1536×1024）。
+   不写 HandwritingBoard 内部 .ink-btn（W2 负责）。
+   ============================================================ */
+
+/* ---------- 1) 三栏比例：左 nav 220–240px / 主列 ≥760px / 右栏 320–360px ---------- */
+@media (min-width: 1360px) {
+  :root {
+    /* 侧栏宽度 token 落在 220–240 档（原平板档 248 略宽）；仅调宽度，不动侧栏样式 */
+    --sidenav-win: 232px;
+  }
+
+  /* 练习页主容器放宽：默认态要给主列 ≥760 + 右栏 320–360 留够空间；展开态画板 ≥1100px */
+  .app[data-layout='win'] .main:has(.page-practice) {
+    max-width: 1360px;
+  }
+
+  .page-practice.is-two-col .practice-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+    gap: 20px;
+  }
+
+  .page-practice.is-two-col .practice-main {
+    min-width: 0;
+  }
+
+  .page-practice.is-two-col .practice-side {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1440px) {
+  .page-practice.is-two-col .practice-grid {
+    /* 主列 min-width ≥760px，右栏锁 320–360px */
+    grid-template-columns: minmax(760px, 1fr) minmax(320px, 360px);
+  }
+}
+
+/* ---------- 2) 展开态沉浸演算：整行铺满「主列 + 右栏」，宽 ≥1100px，高 70–80vh ---------- */
+.page-practice.is-ink-expanded .practice-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+/* 展开态收起右辅导栏（DOM 保留，仅隐藏；回归脚本仍可查询 .practice-side） */
+.page-practice.is-ink-expanded .practice-side {
+  display: none;
+}
+
+.page-practice.is-ink-expanded .subjective-wrap.is-expanded {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.page-practice.is-ink-expanded .practice-main {
+  padding: 20px 24px;
+}
+
+.page-practice.is-ink-expanded .ink-panel,
+.page-practice.is-ink-expanded .subjective-wrap .ink-board {
+  width: 100%;
+}
+
+/* 普通态（未展开）计算题画板占满主列宽 */
+.subjective-wrap .ink-panel,
+.subjective-wrap .ink-board {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ---------- 3) 展开态题干摘要条（sticky，可折叠；原 .q-stem 不省略） ---------- */
+.ink-stem-bar {
+  grid-column: 1 / -1;
+  order: -1;
+  position: sticky;
+  top: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--hairline);
+  background: var(--surface-solid);
+  box-shadow: var(--glass-shadow);
+  color: var(--ink);
+}
+
+.ink-stem-bar-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ink-stem-bar-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.ink-stem-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.ink-stem-bar.is-open {
+  position: static;
+}
+
+.ink-stem-submit.btn {
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.ink-stem-toggle {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-compact);
+  background: var(--surface-solid);
+  color: var(--action);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ink-stem-bar-text {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+/* 收起态：最多 2 行；全文在 .ink-stem-bar-text DOM 内，可一键展开 */
+.ink-stem-bar:not(.is-open) .ink-stem-bar-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ink-stem-bar.is-open .ink-stem-bar-text {
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+/* 原题干：不做 line-clamp / 省略号 */
+.page-practice .q-stem {
+  display: block;
+  overflow: visible;
+  max-height: none;
+  -webkit-line-clamp: unset;
+  text-overflow: clip;
+}
+
+/* ---------- 4) 右辅导栏：实底卡片 + 文字对比度（仅 .page-practice 作用域，不动全站 .card） ---------- */
+.page-practice .practice-side {
+  color: var(--ink);
+}
+
+.page-practice .practice-side .hint-item,
+.page-practice .practice-side .side-note,
+.page-practice .practice-side .draft-field {
+  background: var(--surface-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--ink);
+}
+
+.page-practice .practice-side .hint-item {
+  border: 1px solid var(--hairline);
+}
+
+.page-practice .practice-side .label,
+.page-practice .practice-side .caption,
+.page-practice .practice-side .hint-body,
+.page-practice .practice-side .side-line,
+.page-practice .practice-side .hints-head {
+  color: var(--ink-secondary);
+}
+
+.page-practice .practice-side .textarea {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.page-practice .practice-side .hint-toggle {
+  color: var(--ink);
+}
+
+.page-practice .practice-side .hint-toggle:disabled {
+  color: var(--ink-muted);
+}
+
+/* ---------- 5) 控件尺寸档：练习页按钮统一 44px，主 CTA「提交答案」48px ---------- */
+.page-practice .ink-mode-btn,
+.page-practice .ink-expand-btn,
+.page-practice .ink-stem-toggle {
+  min-height: 44px;
+}
+
+.page-practice .practice-cta .btn,
+.page-practice .practice-actions .btn {
+  min-height: 48px;
+}
+
+/* ============================================================
+   平板液态玻璃增强（2026-12-28 云端，1.2.0-8 之上再加一档）
+   针对反馈「平板端液态玻璃效果不明显」：
+   - 原 1.2.0-8 卡片虽然加了 backdrop-filter，但卡片仍走 --glass-bg（白雾 0.15）+ 只靠 --glass-sheen，
+     且卡片硬编码 url(#recur-glass-refract-soft)（未吃到平板升级后的 --glass-refract-soft）；
+     大屏上背景只是柔光大色块，4px 模糊 + 弱位移几乎看不出玻璃。
+   - 本档：① 背景光斑更浓、增加中频色带与两团小色斑（让玻璃背后有可折的内容，不只是一片白）；
+     ② 玻璃 blur 5→6px / saturate 150→165% / 白雾峰值 .15→.12（更通透）；
+     ③ 卡片改用 var(--glass-refract-soft)（平板=regular 24/16）+ blur 5px，白雾底 + 镜面内描边 +
+     顶部粗亮边 + 底部反射边 + 青/紫 1px 色散边；宽档折射 SX38/SY26；
+     ④ .card::before 升级为镜面高光层（原 sheen 只 0.5 透明度太淡）；
+   - 作答正文 / 任务卡 / 小结卡 / 空态 / 详情卡继续实底；减少透明与 prefers-reduced-transparency 全部回退。
+   ============================================================ */
+
+@media (min-width: 1024px) {
+  .app:not([data-reduce-transparency='true'])[data-layout='win']::before,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h']::before,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v']::before {
+    /* bug⑤ 去杂色：去掉中间/额外色斑与青紫色对角条纹，只留四角柔光并压低透明度，背景干净通透 */
+    background:
+      radial-gradient(1050px 860px at 4% 0%, rgba(116, 164, 255, 0.20), transparent 68%),
+      radial-gradient(980px 820px at 96% 6%, rgba(188, 132, 255, 0.18), transparent 68%),
+      radial-gradient(980px 840px at 8% 98%, rgba(84, 220, 214, 0.14), transparent 68%),
+      radial-gradient(960px 830px at 94% 98%, rgba(255, 146, 204, 0.14), transparent 68%);
+  }
+  .app[data-theme='dark']:not([data-reduce-transparency='true'])[data-layout='win']::before,
+  .app[data-theme='dark']:not([data-reduce-transparency='true'])[data-layout='tablet-h']::before,
+  .app[data-theme='dark']:not([data-reduce-transparency='true'])[data-layout='tablet-v']::before {
+    background:
+      radial-gradient(1050px 860px at 4% 0%, rgba(58, 112, 240, 0.22), transparent 68%),
+      radial-gradient(980px 820px at 96% 6%, rgba(138, 76, 232, 0.20), transparent 68%),
+      radial-gradient(980px 840px at 8% 98%, rgba(30, 184, 180, 0.14), transparent 68%),
+      radial-gradient(960px 830px at 94% 98%, rgba(224, 64, 152, 0.12), transparent 68%);
+  }
+
+  .app:not([data-reduce-transparency='true'])[data-layout='win'],
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'],
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] {
+    --glass-blur: blur(6px) saturate(165%) brightness(1.04);
+    --glass-refract: url(#recur-glass-refract-wide);
+    /* G-6：变量名沿用旧 token，平板上有意各上抬一档，并非配错：
+       --glass-refract-soft 实际指向 regular 档（24/16/2，卡片吃这档）；
+       --glass-refract-quiet 指向 soft 档（16/12/1.5）。后续新增规则不要按变量名误判档位。 */
+    --glass-refract-soft: url(#recur-glass-refract);
+    --glass-refract-quiet: url(#recur-glass-refract-soft);
+    --glass-filter: var(--glass-blur) var(--glass-refract);
+    --glass-filter-actionbar: var(--glass-blur) var(--glass-refract);
+    --glass-filter-tabbar: blur(5px) saturate(150%) brightness(1.03) var(--glass-refract-soft);
+    --glass-filter-sheet: blur(5px) saturate(150%) brightness(1.03) var(--glass-refract-soft);
+    --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0.015) 66%, rgba(255, 255, 255, 0.09) 100%);
+    --glass-bg-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.12) 100%);
+    --glass-border: rgba(255, 255, 255, 0.78);
+    --glass-shadow: 0 30px 64px rgba(31, 45, 80, 0.26), 0 10px 22px rgba(31, 45, 80, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+  .app[data-theme='dark']:not([data-reduce-transparency='true'])[data-layout='win'],
+  .app[data-theme='dark']:not([data-reduce-transparency='true'])[data-layout='tablet-h'],
+  .app[data-theme='dark']:not([data-reduce-transparency='true'])[data-layout='tablet-v'] {
+    --glass-bg: linear-gradient(135deg, rgba(74, 74, 86, 0.28) 0%, rgba(40, 40, 48, 0.10) 55%, rgba(62, 62, 78, 0.20) 100%);
+    --glass-bg-strong: linear-gradient(135deg, rgba(84, 84, 98, 0.34) 0%, rgba(46, 46, 56, 0.15) 100%);
+    --glass-border: rgba(255, 255, 255, 0.28);
+    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 22px 52px rgba(0, 0, 0, 0.50);
+  }
+
+  /* 卡片：真半透 + 5px 模糊 + 平板升级后的弱档折射（var 而不是硬编码旧弱档） */
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .card,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .card,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .card {
+    isolation: isolate;
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(5px) saturate(155%) brightness(1.03) var(--glass-refract-soft);
+    backdrop-filter: blur(5px) saturate(155%) brightness(1.03) var(--glass-refract-soft);
+  }
+
+  /* 卡片镜面高光层：原来只有 0.5 透明度的 sheen，平板大面上几乎看不见 → 升级为顶部粗亮边 + 底部反射边 + 青色/紫色细边 */
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .card::before,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .card::before,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .card::before {
+    z-index: -1;
+    opacity: 1;
+    background:
+      radial-gradient(120% 150% at 14% -24%, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.16) 24%, rgba(255, 255, 255, 0) 50%),
+      linear-gradient(112deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.26) 45%, rgba(255, 255, 255, 0) 60%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 17%, rgba(255, 255, 255, 0) 80%, rgba(255, 255, 255, 0.12) 100%);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+      inset 0 10px 16px -10px rgba(255, 255, 255, 0.55),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.48),
+      inset 0 -10px 18px -12px rgba(255, 255, 255, 0.24),
+      inset 1.5px 0 0 rgba(255, 255, 255, 0.55),
+      inset -1.5px 0 0 rgba(255, 255, 255, 0.36),
+      inset 0 0 0 1px rgba(120, 200, 255, 0.14),
+      inset 0 5px 0 -4px rgba(70, 205, 255, 0.62),
+      inset 0 -5px 0 -4px rgba(170, 110, 255, 0.52);
+  }
+  .app[data-theme='dark']:not([data-reduce-transparency='true'])[data-layout='win'] .card::before,
+  .app[data-theme='dark']:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .card::before,
+  .app[data-theme='dark']:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .card::before {
+    background:
+      radial-gradient(120% 150% at 14% -24%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 24%, rgba(255, 255, 255, 0) 50%),
+      linear-gradient(112deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0) 60%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 17%, rgba(255, 255, 255, 0) 80%, rgba(255, 255, 255, 0.06) 100%);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+      inset 0 10px 16px -10px rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+      inset 0 -10px 18px -12px rgba(255, 255, 255, 0.08),
+      inset 1.5px 0 0 rgba(255, 255, 255, 0.22),
+      inset -1.5px 0 0 rgba(255, 255, 255, 0.12),
+      inset 0 0 0 1px rgba(120, 200, 255, 0.10),
+      inset 0 5px 0 -4px rgba(70, 205, 255, 0.34),
+      inset 0 -5px 0 -4px rgba(170, 110, 255, 0.30);
+  }
+
+  /* 实底豁免名单：继续不透明，保证作答/小结/空态可读性 */
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .card:is(.task-card, .summary-card, .state-card, .book-empty, .detail-card),
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .card:is(.task-card, .summary-card, .state-card, .book-empty, .detail-card),
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .card:is(.task-card, .summary-card, .state-card, .book-empty, .detail-card) {
+    background: var(--surface-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .card:is(.task-card, .summary-card, .state-card, .book-empty, .detail-card)::before,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .card:is(.task-card, .summary-card, .state-card, .book-empty, .detail-card)::before,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .card:is(.task-card, .summary-card, .state-card, .book-empty, .detail-card)::before {
+    opacity: 0;
+  }
+
+  /* 侧栏 / 弹层 / 浮层：增强后的镜面与折射（沿用 glass.css 的 ::after 高光，只加深外投影与描边） */
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .sidenav,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .sidenav,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .sidenav,
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .sheet,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .sheet,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .sheet,
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .dialog,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .dialog,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .dialog {
+    background: var(--glass-bg-strong);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur) var(--glass-refract);
+    backdrop-filter: var(--glass-blur) var(--glass-refract);
+  }
+}
+
+/* G-1-r：系统「减少透明度」平板 override。
+   背景：上一轮 override 选择器为 `.app[data-layout=…] .card/.sidenav…`（0,3,0），
+   败给批次5 玻璃规则 `.app:not([data-reduce-transparency='true'])[data-layout=…] …`（0,4,0），
+   真机上 sidenav / .me-card 仍带 blur + 折射。本块选择器与玻璃规则同构（0,4,0；伪元素 0,4,1），
+   且位于玻璃规则之后，特异性持平 + 文件顺序在后 → 平局胜出。
+   覆盖：.card（含 .me-card 等非豁免卡）/ .sidenav / .sheet / .dialog；reduce 态 computed
+   backdrop-filter: none、背景实底、描边 hairline、去镜面阴影与 ::before/::after 高光。 */
+@media (min-width: 1024px) and (prefers-reduced-transparency: reduce) {
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .card,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .card,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .card,
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .sidenav,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .sidenav,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .sidenav,
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .sheet,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .sheet,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .sheet,
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .dialog,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .dialog,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .dialog {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface-solid);
+    border-color: var(--hairline);
+    box-shadow: none;
+  }
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .card::before,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .card::before,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .card::before {
+    background: none;
+    box-shadow: none;
+    opacity: 0;
+  }
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .sheet::after,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .sheet::after,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .sheet::after,
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .dialog::after,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .dialog::after,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .dialog::after {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* G-4-r：prefers-contrast: more 平板描边 override。
+   背景：glass.css 通用规则 `.card/.sidenav…`（0,1,0）败给批次5 玻璃规则的 0,4,0，
+   真机描边仍是 rgba(255,255,255,0.78)。本块选择器同构 0,4,0，位于玻璃规则之后 → 描边落到 --hairline。 */
+@media (min-width: 1024px) and (prefers-contrast: more) {
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .card,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .card,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .card,
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .sidenav,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .sidenav,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .sidenav,
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .sheet,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .sheet,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .sheet,
+  .app:not([data-reduce-transparency='true'])[data-layout='win'] .dialog,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-h'] .dialog,
+  .app:not([data-reduce-transparency='true'])[data-layout='tablet-v'] .dialog {
+    border-color: var(--hairline);
+  }
+}

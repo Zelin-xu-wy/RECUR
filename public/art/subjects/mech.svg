@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="机械基础插画">
+  <defs>
+    <radialGradient id="mec-bg" cx="44%" cy="44%" r="70%">
+      <stop offset="0%" stop-color="#995200" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#995200" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="240" fill="url(#mec-bg)"/>
+  <ellipse cx="158" cy="128" rx="116" ry="76" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+  <!-- 齿轮齿 -->
+  <g fill="#995200" opacity="0.85">
+    <rect x="103" y="66" width="10" height="13" rx="2" transform="rotate(0 108 120)"/>
+    <rect x="103" y="66" width="10" height="13" rx="2" transform="rotate(45 108 120)"/>
+    <rect x="103" y="66" width="10" height="13" rx="2" transform="rotate(90 108 120)"/>
+    <rect x="103" y="66" width="10" height="13" rx="2" transform="rotate(135 108 120)"/>
+    <rect x="103" y="66" width="10" height="13" rx="2" transform="rotate(180 108 120)"/>
+    <rect x="103" y="66" width="10" height="13" rx="2" transform="rotate(225 108 120)"/>
+    <rect x="103" y="66" width="10" height="13" rx="2" transform="rotate(270 108 120)"/>
+    <rect x="103" y="66" width="10" height="13" rx="2" transform="rotate(315 108 120)"/>
+  </g>
+  <!-- 齿轮体 -->
+  <circle cx="108" cy="120" r="40" fill="rgba(153,82,0,0.10)" stroke="#995200" stroke-width="2"/>
+  <circle cx="108" cy="120" r="17" fill="#ffffff" stroke="#995200" stroke-width="1.8"/>
+  <g stroke="#995200" stroke-width="1.6" opacity="0.8">
+    <line x1="108" y1="103" x2="108" y2="78"/>
+    <line x1="108" y1="137" x2="108" y2="162"/>
+    <line x1="91" y1="120" x2="66" y2="120"/>
+    <line x1="125" y1="120" x2="150" y2="120"/>
+  </g>
+  <!-- 连杆 -->
+  <rect x="150" y="113" width="58" height="14" rx="7" fill="rgba(0,102,204,0.10)" stroke="#0066cc" stroke-width="1.6"/>
+  <!-- 轴承 -->
+  <circle cx="230" cy="120" r="23" fill="rgba(31,122,70,0.10)" stroke="#1f7a46" stroke-width="2"/>
+  <circle cx="230" cy="120" r="10" fill="#ffffff" stroke="#1f7a46" stroke-width="1.8"/>
+  <line x1="230" y1="104" x2="230" y2="136" stroke="#1f7a46" stroke-width="1.4"/>
+  <line x1="214" y1="120" x2="246" y2="120" stroke="#1f7a46" stroke-width="1.4"/>
+  <circle cx="108" cy="120" r="3.4" fill="#995200"/>
+  <circle cx="230" cy="120" r="3.4" fill="#1f7a46"/>
+</svg>

@@ -1,0 +1,474 @@
+/* ============================================================
+   RECUR · 学习计时 / 每日 4 小时目标
+   只用 tokens.css 变量；不新增颜色字面量。
+   ============================================================ */
+
+.main:has(.page-study) {
+  max-width: 1120px;
+}
+
+/* ---------------- 今日页摘要条 ---------------- */
+
+.study-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  background: var(--surface-solid);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+}
+
+.study-strip.is-active {
+  border-color: var(--action);
+}
+
+.study-strip.is-reached {
+  border-color: var(--success);
+}
+
+.study-strip-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.study-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.study-strip-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.study-strip-head .chip {
+  margin-top: 0;
+}
+
+.study-strip-track {
+  height: 8px;
+}
+
+.study-strip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+}
+
+.study-strip-focus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success);
+}
+
+.study-strip-warn {
+  color: var(--warn);
+  font-weight: 500;
+}
+
+.study-strip-side {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.study-strip-side .link-btn {
+  white-space: nowrap;
+}
+
+.progress-fill.is-ok {
+  background: var(--success);
+}
+
+/* ---------------- 学习记录页 ---------------- */
+
+.study-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--action);
+}
+
+.study-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.study-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.study-card-head .section-title {
+  margin-bottom: 0;
+}
+
+.study-card-head .chip {
+  margin-top: 0;
+}
+
+.study-timer-card.is-active {
+  border-color: var(--action);
+}
+
+.study-timer-card.is-reached:not(.is-active) {
+  border-color: var(--success);
+}
+
+.study-clock-wrap {
+  margin: 28px 0 22px;
+  text-align: center;
+}
+
+.study-clock {
+  font-family: var(--font-display);
+  font-size: clamp(46px, 7.4vw, 68px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.study-timer-card.is-active .study-clock {
+  color: var(--action);
+}
+
+.study-timer-card.is-reached:not(.is-active) .study-clock {
+  color: var(--success);
+}
+
+.study-clock-sub {
+  margin-top: 10px;
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+}
+
+.study-main-track {
+  height: 10px;
+}
+
+.study-goal-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+}
+
+.study-goal-pct {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.study-focus-box {
+  margin-top: 16px;
+}
+
+.study-focus-box .note {
+  margin: 0;
+}
+
+.study-focus-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.study-focus-text {
+  line-height: 1.55;
+}
+
+.study-focus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.study-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.study-action-note {
+  line-height: 1.55;
+}
+
+.study-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: study-pulse 1.5s var(--ease-out) infinite;
+}
+
+@keyframes study-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.app[data-reduce-motion='true'] .study-live-dot {
+  animation: none;
+}
+
+/* ---------------- 每日目标 ---------------- */
+
+.study-goal-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 18px 0 14px;
+}
+
+.study-goal-num {
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.study-goal-unit {
+  font-size: var(--text-body);
+  color: var(--ink-muted);
+}
+
+.study-goal-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.study-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--divider-soft);
+  border-radius: var(--radius-compact);
+  background: var(--parchment);
+}
+
+.study-stat-val {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.study-stat-label {
+  font-size: var(--text-micro);
+  color: var(--ink-muted);
+}
+
+.study-goal-card .note {
+  margin-top: 16px;
+}
+
+.study-goal-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.study-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 16px;
+  font-size: var(--text-caption);
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.study-rules li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.study-rules li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.68em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+}
+
+/* ---------------- 近 7 天 ---------------- */
+
+.study-history-list {
+  margin-top: 12px;
+}
+
+.study-day-row {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) 78px 46px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--divider-soft);
+}
+
+.study-day-row:first-child {
+  border-top: none;
+}
+
+.study-day-label {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.study-day-week {
+  font-size: var(--text-micro);
+  color: var(--ink-muted);
+}
+
+.study-day-track {
+  height: 6px;
+}
+
+.study-day-dur {
+  font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+.study-day-state {
+  font-size: var(--text-micro);
+  font-weight: 600;
+  text-align: right;
+}
+
+.study-day-state.is-ok {
+  color: var(--success);
+}
+
+.study-day-state.is-miss {
+  color: var(--warn);
+}
+
+/* ---------------- 今日明细 ---------------- */
+
+.study-session-list {
+  margin-top: 12px;
+}
+
+.study-session-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--divider-soft);
+}
+
+.study-session-row:first-child {
+  border-top: none;
+}
+
+.study-session-time {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+.study-session-dur {
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.study-empty {
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+.study-sessions-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--divider-soft);
+}
+
+/* ---------------- 响应式 ---------------- */
+
+@media (max-width: 860px) {
+  .study-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.app[data-layout='phone'] .study-strip,
+.app[data-layout='compact'] .study-strip,
+.app[data-layout='tablet-v'] .study-strip {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.app[data-layout='phone'] .study-strip-side,
+.app[data-layout='compact'] .study-strip-side,
+.app[data-layout='tablet-v'] .study-strip-side {
+  justify-content: space-between;
+}
+
+.app[data-layout='phone'] .study-day-row,
+.app[data-layout='compact'] .study-day-row {
+  grid-template-columns: 74px minmax(0, 1fr) 68px 42px;
+  gap: 8px;
+}
+
+.app[data-layout='phone'] .study-clock-wrap,
+.app[data-layout='compact'] .study-clock-wrap {
+  margin: 20px 0 16px;
+}
+
+.app[data-layout='phone'] .study-clock,
+.app[data-layout='compact'] .study-clock {
+  font-size: 48px;
+}

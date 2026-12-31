@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="英语插画">
+  <defs>
+    <radialGradient id="en-bg" cx="50%" cy="44%" r="68%">
+      <stop offset="0%" stop-color="#0066cc" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#0066cc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="240" fill="url(#en-bg)"/>
+  <ellipse cx="160" cy="128" rx="116" ry="76" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+  <!-- 打开的书 -->
+  <path d="M78 150 Q118 132 160 150 Q202 132 242 150 L242 186 Q202 168 160 186 Q118 168 78 186 Z" fill="rgba(0,102,204,0.08)" stroke="#0066cc" stroke-width="1.8" stroke-linejoin="round"/>
+  <line x1="160" y1="150" x2="160" y2="186" stroke="#0066cc" stroke-width="1.4" opacity="0.7"/>
+  <g stroke="#e0e0e0" stroke-width="1.2">
+    <line x1="92" y1="158" x2="146" y2="158"/>
+    <line x1="92" y1="168" x2="146" y2="168"/>
+    <line x1="174" y1="158" x2="228" y2="158"/>
+    <line x1="174" y1="168" x2="228" y2="168"/>
+  </g>
+  <!-- 对话气泡 -->
+  <rect x="188" y="62" width="72" height="38" rx="14" fill="#ffffff" stroke="#0066cc" stroke-width="1.8"/>
+  <path d="M204 100 l-6 12 14 -8 z" fill="#ffffff" stroke="#0066cc" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="206" cy="81" r="3.4" fill="#0066cc"/>
+  <circle cx="222" cy="81" r="3.4" fill="#0066cc" opacity="0.7"/>
+  <circle cx="238" cy="81" r="3.4" fill="#0066cc" opacity="0.45"/>
+  <rect x="92" y="76" width="58" height="32" rx="12" fill="rgba(31,122,70,0.10)" stroke="#1f7a46" stroke-width="1.6"/>
+  <path d="M104 108 l-4 10 12 -6 z" fill="rgba(31,122,70,0.10)" stroke="#1f7a46" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="106" y="97" font-family="SF Pro Text, PingFang SC, system-ui" font-size="14" font-weight="600" fill="#1f7a46">Aa</text>
+</svg>

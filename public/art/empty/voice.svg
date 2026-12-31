@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="空语音库插画">
+  <defs>
+    <radialGradient id="vo-bg" cx="50%" cy="42%" r="66%">
+      <stop offset="0%" stop-color="#995200" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#995200" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="200" fill="url(#vo-bg)"/>
+  <ellipse cx="120" cy="104" rx="86" ry="58" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+  <!-- 耳机 -->
+  <path d="M86 108 a34 34 0 0 1 68 0" fill="none" stroke="#995200" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="78" y="104" width="14" height="26" rx="7" fill="rgba(153,82,0,0.12)" stroke="#995200" stroke-width="1.8"/>
+  <rect x="148" y="104" width="14" height="26" rx="7" fill="rgba(153,82,0,0.12)" stroke="#995200" stroke-width="1.8"/>
+  <!-- 空闲声波 -->
+  <g stroke="#0066cc" stroke-width="2" stroke-linecap="round" opacity="0.7">
+    <line x1="100" y1="150" x2="100" y2="158"/>
+    <line x1="112" y1="146" x2="112" y2="162"/>
+    <line x1="124" y1="142" x2="124" y2="166"/>
+    <line x1="136" y1="146" x2="136" y2="162"/>
+    <line x1="148" y1="150" x2="148" y2="158"/>
+  </g>
+  <circle cx="86" cy="78" r="3" fill="#0066cc" opacity="0.6"/>
+  <circle cx="154" cy="76" r="3.4" fill="#1f7a46" opacity="0.6"/>
+</svg>

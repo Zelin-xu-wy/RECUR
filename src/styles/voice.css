@@ -1,0 +1,809 @@
+/* ============================================================
+   英语语音库页面（局部作用域 voice- 前缀，不与全局样式冲突）
+   颜色 / 圆角 / 动效全部引用 tokens.css 变量，自动适配深色主题。
+   ============================================================ */
+
+.voice-page {
+  width: 100%;
+}
+
+.voice-head {
+  margin-bottom: 28px;
+}
+
+.voice-h1 {
+  font-size: var(--text-h2);
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.voice-desc {
+  color: var(--ink-muted);
+  font-size: var(--text-caption);
+  max-width: 72ch;
+  line-height: 1.7;
+}
+
+.voice-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.voice-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--action-soft);
+  color: var(--action-label);
+  font-size: var(--text-caption);
+}
+
+.voice-anchors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 14px;
+}
+
+.voice-anchors a,
+.voice-anchor-btn {
+  color: var(--action);
+  text-decoration: none;
+  font-size: var(--text-caption);
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 32px;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+}
+
+.voice-anchors a:hover,
+.voice-anchor-btn:hover {
+  text-decoration: underline;
+}
+
+.voice-player-error {
+  margin-top: 12px;
+  color: var(--error-label);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--text-caption);
+}
+
+/* ---- 分区 ---- */
+
+.voice-section {
+  margin-top: 36px;
+}
+
+.voice-section-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.voice-section-icon {
+  color: var(--action);
+  margin-top: 2px;
+}
+
+.voice-section-title {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  color: var(--ink);
+}
+
+.voice-section-count {
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--ink-muted);
+  background: var(--divider-soft);
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+}
+
+.voice-section-desc {
+  color: var(--ink-muted);
+  font-size: var(--text-caption);
+  margin: 4px 0 0;
+}
+
+/* ---- 音标卡片 ---- */
+
+.voice-phon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.voice-phon-card {
+  background: var(--surface-solid);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.voice-phon-card:hover {
+  border-color: var(--action);
+}
+
+.voice-phon-card.is-active {
+  border-color: var(--action);
+  background: var(--action-soft);
+}
+
+.phon-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.phon-ipa {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+.phon-wave {
+  color: var(--action);
+  animation: voice-bounce 1.2s ease-in-out infinite;
+}
+
+@keyframes voice-bounce {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.4);
+  }
+}
+
+.phon-meta {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.phon-cat {
+  color: var(--ink-muted);
+  font-size: var(--text-caption);
+}
+
+.phon-example {
+  color: var(--ink-secondary);
+  font-size: var(--text-caption);
+}
+
+.phon-foot {
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.phon-sec {
+  color: var(--ink-muted);
+  font-size: var(--text-micro);
+}
+
+/* ---- 通用按钮（触控 ≥44px） ---- */
+
+.voice-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: var(--surface-pearl);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  flex: none;
+}
+
+.voice-btn:hover {
+  border-color: var(--action);
+  color: var(--action);
+}
+
+.voice-btn:focus-visible,
+.voice-icon-btn:focus-visible,
+.voice-letter:focus-visible {
+  outline: 2px solid var(--action-focus);
+  outline-offset: 2px;
+}
+
+.voice-icon-btn {
+  min-width: 44px;
+  height: 44px;
+  border-radius: var(--radius-compact);
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0 10px;
+}
+
+.voice-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.voice-btn-primary {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--action);
+  color: var(--on-action);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+
+.voice-btn-primary:hover {
+  background: var(--action-focus);
+}
+
+/* ---- 搜索 / 筛选 ---- */
+
+.voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.voice-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-compact);
+  background: var(--surface-solid);
+  padding: 0 12px;
+  min-height: 44px;
+  flex: 1 1 260px;
+  max-width: 420px;
+  color: var(--ink-muted);
+}
+
+.voice-search input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-body);
+  min-width: 0;
+  height: 44px;
+  outline: none;
+}
+
+.voice-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.voice-letter {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  font-size: var(--text-caption);
+}
+
+.voice-letter.is-active {
+  background: var(--action-soft);
+  border-color: var(--action);
+  color: var(--action-label);
+}
+
+/* ---- 词条列表 ---- */
+
+.voice-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--surface-solid);
+}
+
+.voice-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--divider-soft);
+}
+
+.voice-row:first-child {
+  border-top: none;
+}
+
+.voice-row.is-active {
+  background: var(--action-soft);
+}
+
+.voice-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.voice-word {
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.voice-pos {
+  color: var(--ink-muted);
+  font-size: var(--text-caption);
+}
+
+.voice-cn {
+  color: var(--ink-secondary);
+  font-size: var(--text-caption);
+}
+
+.voice-row-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.voice-progress {
+  color: var(--action-label);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.voice-refs {
+  margin-left: 4px;
+}
+
+.voice-refs summary {
+  cursor: pointer;
+  color: var(--ink-muted);
+  font-size: var(--text-micro);
+}
+
+.voice-refs-text {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: var(--text-micro);
+  line-height: 1.6;
+  max-width: 420px;
+}
+
+.voice-empty {
+  padding: 24px 16px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* ---- 分页 ---- */
+
+.voice-pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.voice-pager-text {
+  color: var(--ink-muted);
+  font-size: var(--text-caption);
+}
+
+/* ---- 范文 ---- */
+
+.voice-writing {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.voice-writing-list ul {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voice-writing-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--hairline);
+  background: var(--surface-solid);
+  border-radius: var(--radius-compact);
+  padding: 12px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.voice-writing-item.is-active {
+  border-color: var(--action);
+  background: var(--action-soft);
+}
+
+.voice-writing-topic {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--text-body);
+}
+
+.voice-writing-meta {
+  color: var(--ink-muted);
+  font-size: var(--text-micro);
+}
+
+.voice-writing-detail {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface-solid);
+  padding: 20px;
+}
+
+.voice-writing-detail.is-active {
+  border-color: var(--action);
+}
+
+.voice-writing-detail-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.voice-writing-detail-head .voice-writing-topic {
+  margin: 0 0 6px;
+  font-size: var(--text-h3);
+}
+
+.voice-writing-meta-line {
+  color: var(--ink-muted);
+  font-size: var(--text-caption);
+  margin: 0;
+}
+
+.voice-writing-text {
+  white-space: pre-wrap;
+  line-height: 1.85;
+  color: var(--ink-secondary);
+  font-size: var(--text-body);
+  max-height: 340px;
+  overflow: auto;
+  padding: 12px;
+  background: var(--surface-pearl);
+  border-radius: var(--radius-compact);
+}
+
+/* ---- 加载 / 失败 ---- */
+
+.voice-error-box {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.voice-error-title {
+  margin: 0;
+  font-size: var(--text-h3);
+  color: var(--error-label);
+}
+
+.voice-error-detail {
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.voice-loading {
+  color: var(--ink-muted);
+  padding: 24px 0;
+}
+
+/* ---- 响应式 ---- */
+
+@media (max-width: 900px) {
+  .voice-writing {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 390px) {
+  .voice-phon-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .voice-row {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phon-wave {
+    animation: none;
+  }
+}
+
+/* ------------------------------ 缺音频状态（语音包未推全 / 权限没放开时不让它「看着能播却没声」） ------------------------------ */
+.voice-missing-banner {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md, 14px);
+  border: 1px solid rgba(214, 120, 22, 0.45);
+  background: rgba(255, 176, 64, 0.14);
+  color: var(--ink, #1c1c1e);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.voice-missing-banner code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.06);
+}
+.voice-missing-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  min-height: 32px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 120, 22, 0.55);
+  background: rgba(255, 255, 255, 0.55);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.voice-missing-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #b45309;
+  background: rgba(255, 176, 64, 0.2);
+  border: 1px solid rgba(214, 120, 22, 0.4);
+  white-space: nowrap;
+}
+.voice-row.is-missing,
+.voice-phon-card.is-missing,
+.voice-writing-item.is-missing {
+  opacity: 0.55;
+}
+.voice-row.is-missing .voice-word,
+.voice-phon-card.is-missing .phon-ipa {
+  text-decoration: line-through;
+  text-decoration-color: rgba(180, 83, 9, 0.6);
+}
+.voice-btn:disabled,
+.voice-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+}
+.voice-phon-card.is-missing {
+  cursor: not-allowed;
+}
+
+/* ---- 待补录：词条音频后补（合辑在、该词片段缺失），与「缺文件」区分 ---- */
+.voice-pending-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1d4ed8;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  white-space: nowrap;
+}
+.voice-pending-note {
+  display: block;
+  width: 100%;
+  font-size: 11px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+.voice-row.is-pending {
+  opacity: 0.8;
+}
+
+/* ---- 存疑待复核：机器低置信，区间为参考值，需人工听音 ---- */
+.voice-review-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #7c3aed;
+  background: rgba(124, 58, 237, 0.12);
+  border: 1px solid rgba(124, 58, 237, 0.4);
+  white-space: nowrap;
+}
+.voice-review-note {
+  display: block;
+  width: 100%;
+  font-size: 11px;
+  color: #7c3aed;
+  line-height: 1.4;
+}
+
+/* ---- A7 跟读：标准音播放 → 录音 → 对比回放 ---- */
+
+.voice-follow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.voice-follow--card {
+  margin-top: 12px;
+}
+
+.voice-row-side {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.voice-follow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: var(--surface-pearl);
+  color: var(--ink-secondary);
+  font-size: var(--text-caption);
+  cursor: pointer;
+}
+
+.voice-follow-btn:hover {
+  border-color: var(--action);
+  color: var(--action);
+}
+
+.voice-follow-btn.is-danger {
+  border-color: var(--error-label);
+  color: var(--error-label);
+}
+
+.voice-follow-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+}
+
+.voice-follow-panel {
+  flex-basis: 100%;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-compact);
+  background: var(--surface-pearl);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.voice-follow-status {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-caption);
+  line-height: 1.6;
+}
+
+.voice-follow-status.is-recording {
+  color: var(--action-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.voice-follow-status.is-error {
+  color: var(--error-label);
+}
+
+.voice-follow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.voice-follow-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voice-follow-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-caption);
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.voice-follow-replay:hover {
+  border-color: var(--action);
+  color: var(--action);
+}
+
+.voice-follow-self-label {
+  color: var(--ink-muted);
+  font-size: var(--text-micro);
+}
+
+.voice-follow-audio {
+  width: 100%;
+  height: 38px;
+}
+
+.voice-writing-detail-head .voice-follow--writing {
+  align-self: center;
+}

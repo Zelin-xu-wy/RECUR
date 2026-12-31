@@ -1,0 +1,264 @@
+/* ============================================================
+   RECUR · Round 9 动效与粒子增强
+   - 粒子 Canvas 层 / 冷启动入场 / 滚动进场 / 卡片弹性 / 选中回弹 / 提交成功脉冲
+   - 只动 transform / opacity / box-shadow / 颜色；不逐帧动画布局属性（M-1/M-2/M-5）
+   - prefers-reduced-motion 与 [data-reduce-motion='true'] 双路降级；深色主题随 token
+   ============================================================ */
+
+:root {
+  --fx-canvas-z: 24;
+  --fx-launch-z: 120;
+}
+
+/* ------------------------------ 粒子 Canvas 层 ------------------------------ */
+
+.recur-fx-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fx-canvas-z);
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-180) var(--ease-glass);
+}
+
+.recur-fx-canvas.is-on {
+  opacity: 1;
+}
+
+[data-reduce-transparency='true'] .recur-fx-canvas {
+  opacity: 0.55;
+}
+
+/* ------------------------------ 冷启动品牌入场 ------------------------------ */
+
+.recur-launch {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fx-launch-z);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: var(--canvas);
+  animation: launch-fade 200ms var(--ease-glass) 700ms both;
+}
+
+.recur-launch-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.86);
+  opacity: 0;
+  animation: launch-pop 780ms var(--spring-bouncy) both;
+}
+
+.recur-launch-svg {
+  display: block;
+}
+
+.recur-launch-mark {
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+  animation: launch-draw 520ms var(--ease-glass) 80ms forwards;
+}
+
+.recur-launch-check {
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  animation: launch-draw 320ms var(--ease-glass) 420ms forwards;
+}
+
+.recur-launch-dot {
+  fill: var(--action);
+  opacity: 0;
+  animation: launch-dot 480ms var(--ease-glass) 380ms both;
+}
+
+.recur-launch-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 48%, transparent 62%);
+  transform: translateX(-120%);
+  animation: launch-sweep 560ms var(--ease-glass) 260ms both;
+}
+
+@keyframes launch-pop {
+  0% {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes launch-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes launch-dot {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes launch-sweep {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes launch-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+[data-theme='dark'] .recur-launch-sweep {
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.18) 48%, transparent 62%);
+}
+
+/* ------------------------------ 滚动进场（.fx-reveal，.is-in 由 motion.tsx 注入） ------------------------------ */
+
+.fx-reveal {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 320ms var(--ease-glass), transform 320ms var(--spring-bouncy);
+  will-change: transform, opacity;
+}
+
+.fx-reveal.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ------------------------------ 卡片弹性按压（不覆盖既有 .btn scale .955） ------------------------------ */
+
+.card {
+  will-change: transform;
+}
+
+.card:active:not(:disabled) {
+  transform: scale(0.985);
+  transition-duration: 90ms;
+}
+
+/* ------------------------------ 选中回弹（导航 / 分段 / 选项） ------------------------------ */
+
+.nav-item.is-active,
+.tab-item.is-active,
+.filter-chip.is-active,
+.choice-card.is-selected {
+  animation: fx-select 300ms var(--spring-bouncy);
+}
+
+@keyframes fx-select {
+  0% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ------------------------------ 提交成功脉冲（JS 加 .is-success-pulse） ------------------------------ */
+
+.btn-primary.is-success-pulse {
+  animation: fx-success-pulse 520ms var(--ease-glass);
+}
+
+@keyframes fx-success-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.4);
+  }
+  55% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 12px rgba(52, 199, 89, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(52, 199, 89, 0);
+  }
+}
+
+/* ------------------------------ 降级：减少动效（§14 短交叉淡化 / 静态） ------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .recur-launch {
+    animation-duration: 120ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .recur-launch-wrap,
+  .recur-launch-mark,
+  .recur-launch-check,
+  .recur-launch-dot,
+  .recur-launch-sweep {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .card:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+[data-reduce-motion='true'] .fx-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+[data-reduce-motion='true'] .recur-launch {
+  animation-duration: 120ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+[data-reduce-motion='true'] .recur-launch-wrap,
+[data-reduce-motion='true'] .recur-launch-mark,
+[data-reduce-motion='true'] .recur-launch-check,
+[data-reduce-motion='true'] .recur-launch-dot,
+[data-reduce-motion='true'] .recur-launch-sweep {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+[data-reduce-motion='true'] .card:active:not(:disabled) {
+  transform: none !important;
+}

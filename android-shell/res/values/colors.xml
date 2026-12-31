@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RECUR 品牌主色（tokens.css: action #0066cc），启动图标底 / 闪屏底色 -->
+    <color name="ic_launcher_background">#0066CC</color>
+</resources>

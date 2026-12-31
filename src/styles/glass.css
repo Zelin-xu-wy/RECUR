@@ -1,0 +1,572 @@
+/* ============================================================
+   RECUR 液态玻璃视觉（apple 模式）
+   - 底层彩色光斑（供毛玻璃折射）
+   - 玻璃材质：卡片 / 侧导航 / 顶栏 / 底部 Tab / 动作条 / 弹层 / Toast /
+     分段控件 / 芯片 / 输入外壳 / 次按钮
+   - 题目正文区、解析区、小结区保持实底，保证可读对比度
+   - 颜色 / 模糊 / 描边 / 阴影全部引用 tokens.css 变量；
+     减少透明、不支持 backdrop-filter、减少动效时由 tokens 自动回退实底。
+   ============================================================ */
+
+/* ------------------------------ 底层光斑 ------------------------------ */
+
+.app {
+  background: transparent;
+}
+
+.app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* bug⑤ 去杂色：四角柔光降饱和、降透明度，统一干净渐变，不再叠加成团的色斑 */
+  background:
+    radial-gradient(600px 500px at 12% 8%, rgba(130, 170, 255, 0.18), transparent 70%),
+    radial-gradient(560px 480px at 88% 16%, rgba(190, 150, 255, 0.16), transparent 70%),
+    radial-gradient(620px 520px at 18% 88%, rgba(120, 220, 220, 0.14), transparent 70%),
+    radial-gradient(560px 480px at 86% 90%, rgba(255, 170, 210, 0.14), transparent 70%);
+}
+
+.app[data-theme='dark']::before {
+  background:
+    radial-gradient(600px 500px at 12% 8%, rgba(60, 110, 220, 0.22), transparent 70%),
+    radial-gradient(560px 480px at 88% 16%, rgba(120, 70, 200, 0.20), transparent 70%),
+    radial-gradient(620px 520px at 18% 88%, rgba(40, 160, 160, 0.14), transparent 70%),
+    radial-gradient(560px 480px at 86% 90%, rgba(200, 70, 140, 0.12), transparent 70%);
+}
+
+/* 底部滚动渐隐（iOS 26 scroll-edge fade）：内容滑到悬浮区（收题条 634.9px / tabbar 712px，CSS 视口 359×788）之前先柔和淡出，
+   不再出现「半截字被玻璃上沿切开」。挂在 .center::after：.center 是 z-index:1 的 stacking context，
+   收题条 z39 / tabbar z40 都在它之上、页面内容在它之下 → 渐隐盖在内容上但不盖玻璃。
+   第 3 轮按 M2 评审 5.3：被切的是「查看全部错题 →」这种可点链接，不能只当背景 → 在胶囊上沿(634.9)把遮罩提到 0.55
+   （背景字可见度 ≤0.35），胶囊背后仍留 25%~45% 内容可见量 → 折射/弯折影还看得见。 */
+.app[data-layout='phone'] .center::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 240px;
+  z-index: 38;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(243, 245, 249, 0) 0%,
+    rgba(243, 245, 249, 0.18) 20%,
+    rgba(243, 245, 249, 0.55) 32%,
+    rgba(243, 245, 249, 0.62) 38%,
+    rgba(243, 245, 249, 0.75) 52%,
+    rgba(243, 245, 249, 0.84) 64%,
+    rgba(243, 245, 249, 0.92) 76%,
+    rgba(243, 245, 249, 0.97) 100%
+  );
+}
+
+.app[data-layout='phone'][data-theme='dark'] .center::after {
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.18) 20%,
+    rgba(0, 0, 0, 0.55) 32%,
+    rgba(0, 0, 0, 0.62) 38%,
+    rgba(0, 0, 0, 0.75) 52%,
+    rgba(0, 0, 0, 0.84) 64%,
+    rgba(0, 0, 0, 0.92) 76%,
+    rgba(0, 0, 0, 0.97) 100%
+  );
+}
+
+.app[data-layout='phone'][data-reduce-transparency='true'] .center::after {
+  display: none;
+}
+
+/* 主体内容抬升到光斑之上；弹层本身为 fixed + 高 z-index，不受影响。
+   坑（2026-12-27 平板实测）：这里曾把 .sidenav 也写成 position: relative，后面加载的这条规则
+   顶掉了 app.css 里的 .sidenav{position:sticky;top:0}，平板滚动时左侧栏跟着整页滚走。
+   .sidenav 只补 z-index，position 交回 app.css 的 sticky。 */
+.center,
+.rail {
+  position: relative;
+  z-index: 1;
+}
+
+.sidenav {
+  z-index: 1;
+}
+
+/* 折射滤镜定义用的 0×0 SVG：必须是绝对定位/脱离文档流。之前它是 inline 元素，
+   在 #root 里占了一行（约 28.8px 行框），把 .app 整体往下顶 28.8px（平板实测 top=28.8，
+   侧栏 sticky 后还要再跳一次）。 */
+.glass-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 羊皮纸底改半透，让光斑透上来；深色直接透明 */
+.main.bg-parchment {
+  background: rgba(245, 245, 247, 0.45);
+}
+
+.app[data-theme='dark'] .main.bg-parchment {
+  background: transparent;
+}
+
+/* ------------------------------ 标题字体（Inter Variable / Noto Sans SC） ------------------------------ */
+
+.h1,
+.h2,
+.h3,
+.brand-name,
+.page-h1,
+.topbar-brand,
+.practice-title,
+.q-stem,
+.section-title,
+.weekly-num {
+  font-family: var(--font-display);
+}
+
+/* ------------------------------ 玻璃基元 ------------------------------ */
+
+/* 毛玻璃只用于固定 / 悬浮层；流内卡片、芯片、按钮不开大面积 blur（A9） */
+.sidenav,
+.topbar,
+.topbar-compact,
+.actionbar,
+.sheet,
+.dialog,
+.toast {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.card,
+.segmented,
+.search-box,
+.chip,
+.btn-secondary,
+.btn-tertiary {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 卡片：相对定位承接高光伪元素 + 悬停抬升 */
+.card {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.card:hover {
+  transform: translateY(-1px);
+}
+
+/* ------------------------------ 侧导航 ------------------------------ */
+
+.sidenav {
+  border-right: 1px solid var(--glass-border);
+}
+
+.nav-item.is-active {
+  background: var(--glass-bg-strong);
+}
+
+/* ------------------------------ 顶栏 ------------------------------ */
+
+.topbar,
+.topbar-compact {
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* 顶栏 / 状态栏：单独一套（第 3 轮，01:51 真机投诉）
+   - 它与状态栏同处一条 sticky 玻璃（padding-top 含 --safe-top）：背后滚过的深色标题字在 2.5px blur + 白 .05 底上
+     会糊成一排灰斑（时钟「01:51」两侧一串深色块）→ 和 tabbar 脏斑同一毛病，只是搬到了顶部。
+   - 处理：均光浅色遮罩底（--glass-scrim-topbar≈.86）把深色滚字压成柔雾 + blur 10px + 不带 url(#recur-glass-refract)
+     （不做位移弯折，避免顶部文字被拧成水波）。 */
+.topbar,
+.topbar-compact {
+  background: var(--glass-scrim-topbar);
+  -webkit-backdrop-filter: var(--glass-blur-topbar);
+  backdrop-filter: var(--glass-blur-topbar);
+}
+
+/* 减少透明 / 系统降低透明：顶栏退回实底、关模糊 */
+[data-reduce-transparency='true'] .topbar,
+[data-reduce-transparency='true'] .topbar-compact {
+  background: var(--surface-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar,
+  .topbar-compact {
+    background: var(--surface-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ------------------------------ 底部 Tab / 动作条 ------------------------------ */
+
+.tabbar {
+  /* 均光底色：背后「掌握度」这类彩色元素隔着 saturate+blur 会变成橙斑/灰斑 → 用一层 rgba(248,249,252,.42) 把彩色块柔成雾 */
+  background: linear-gradient(180deg, rgba(248, 249, 252, 0.42), rgba(246, 248, 251, 0.36)), var(--glass-bg-strong);
+  /* 第 3 轮（M2 评审）：tabbar 用弱档折射（SX16/SY12/turb1.5），比收题条再弱一档 */
+  -webkit-backdrop-filter: var(--glass-filter-tabbar);
+  backdrop-filter: var(--glass-filter-tabbar);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.app[data-theme='dark'] .tabbar {
+  background: linear-gradient(180deg, rgba(22, 22, 26, 0.42), rgba(18, 18, 22, 0.36)), var(--glass-bg-strong);
+}
+
+.actionbar {
+  box-shadow: var(--glass-shadow);
+  /* 第 3 轮（M2 评审）：收题条用强档折射（SX24/SY16/turb2，中心平区 38–62%）—— 由 SX80/SY64 降下来，不再拧成鱼鳞纹 */
+  -webkit-backdrop-filter: var(--glass-filter-actionbar);
+  backdrop-filter: var(--glass-filter-actionbar);
+}
+
+/* ------------------------------ 弹层 ------------------------------ */
+
+.sheet-scrim,
+.dialog-scrim {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.sheet,
+.dialog {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  /* 第 3 轮（M2 评审）：大面积弹层用极弱档折射（SX12/SY10/turb1），避免弹窗内容像在水里晃 */
+  -webkit-backdrop-filter: var(--glass-filter-sheet);
+  backdrop-filter: var(--glass-filter-sheet);
+}
+
+/* ------------------------------ 分段控件 / 搜索 / 芯片 ------------------------------ */
+
+.segmented {
+  gap: 2px;
+}
+
+.segmented-item.is-on {
+  background: var(--surface-solid);
+}
+
+.chip {
+  color: var(--ink-secondary);
+}
+
+/* 状态色芯片保留自己的 soft 底色，流内列表内不开毛玻璃（A9） */
+.tone-pending,
+.tone-active,
+.tone-observing,
+.tone-eliminated,
+.tone-archived {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 输入外壳：半实半透，保证键入文字可读 */
+.input,
+.select,
+.textarea {
+  background: var(--glass-bg-strong);
+}
+
+/* ------------------------------ 主按钮：液态高光 ------------------------------ */
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--action-focus), var(--action));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 8px 20px rgba(0, 102, 204, 0.28);
+  transition: transform var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 10px 24px rgba(0, 102, 204, 0.34);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.app[data-theme='dark'] .btn-primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 8px 20px rgba(41, 151, 255, 0.28);
+}
+
+.app[data-theme='dark'] .btn-primary:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 10px 24px rgba(41, 151, 255, 0.34);
+}
+
+/* ------------------------------ 正文 / 解析 / 小结区：保持实底 ------------------------------ */
+
+.practice-main,
+.detail-card,
+.side-note,
+.summary-card,
+.state-card,
+.book-empty,
+.detail-placeholder {
+  background: var(--surface-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.practice-main::before,
+.detail-card::before,
+.side-note::before,
+.summary-card::before,
+.state-card::before,
+.book-empty::before,
+.detail-placeholder::before {
+  background: none;
+}
+
+/* 选项行、收题选项为作答内容，保留实底高对比（不进玻璃层） */
+.option,
+.capture-option,
+.choice-card,
+.qb-options li,
+.paper-options li,
+.preview-options li,
+.detail-options li {
+  background: var(--surface-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 减少动效时去掉悬停位移 */
+@media (prefers-reduced-motion: reduce) {
+  .card:hover {
+    transform: none;
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+[data-reduce-motion='true'] .card:hover,
+[data-reduce-motion='true'] .btn-primary:hover:not(:disabled) {
+  transform: none;
+}
+
+/* ============================================================
+   液态玻璃 2.0：真实折射（feDisplacementMap）+ 镜面边缘 + 半透玻璃按钮
+   - 折射：--glass-filter = blur() saturate() brightness() url(#recur-glass-refract)
+     → 背后内容先模糊，再按“边缘透镜位移图”弯折（中心≈0、贴边最大）；色散=::after 的青/紫 1px 细线（不进滤镜，避免 WebView 蓝带）
+   - 镜面：::after 叠一层“边缘亮、中间透”的高光 + 内描边，模拟玻璃表面的镜面反射
+   - 按钮：.actionbar 内的次按钮改半透玻璃，不再用不透明 --surface-solid 白底把背后内容盖死
+   ============================================================ */
+
+.actionbar::after,
+.tabbar::after,
+.topbar::after,
+.topbar-compact::after,
+.sidenav::after,
+.toast::after,
+.sheet::after,
+.dialog::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 3;
+  pointer-events: none;
+  background: var(--glass-spec);
+  /* iOS 26 Liquid Glass 镜面：顶部亮边（粗+柔光）+ 底部较暗的反射边（成对，不是一圈均匀白边），左右只留极细亮线 */
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 7px 10px -6px rgba(255, 255, 255, 0.50),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -7px 12px -7px rgba(255, 255, 255, 0.16),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.42),
+    inset -1.5px 0 0 rgba(255, 255, 255, 0.26),
+    inset 0 0 0 1px rgba(120, 200, 255, 0.10),
+    inset 0 4px 0 -3px rgba(70, 205, 255, 0.55),
+    inset 0 -4px 0 -3px rgba(170, 110, 255, 0.45);
+}
+
+.app[data-theme='dark'] .actionbar::after,
+.app[data-theme='dark'] .tabbar::after,
+.app[data-theme='dark'] .topbar::after,
+.app[data-theme='dark'] .topbar-compact::after,
+.app[data-theme='dark'] .sidenav::after,
+.app[data-theme='dark'] .toast::after,
+.app[data-theme='dark'] .sheet::after,
+.app[data-theme='dark'] .dialog::after {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.30),
+    inset 0 7px 10px -6px rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -7px 12px -7px rgba(255, 255, 255, 0.06),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.18),
+    inset -1.5px 0 0 rgba(255, 255, 255, 0.10),
+    inset 0 0 0 1px rgba(120, 200, 255, 0.08),
+    inset 0 4px 0 -3px rgba(70, 205, 255, 0.30),
+    inset 0 -4px 0 -3px rgba(170, 110, 255, 0.26);
+}
+
+/* 收题悬浮条：镜面高光成对对称（顶亮线 = 底亮线、左右一致），去掉“上重下轻”的下移错觉 */
+.actionbar::after {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 7px 10px -6px rgba(255, 255, 255, 0.50),
+    inset 0 -7px 10px -6px rgba(255, 255, 255, 0.50),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.42),
+    inset -1.5px 0 0 rgba(255, 255, 255, 0.42),
+    inset 0 0 0 1px rgba(120, 200, 255, 0.10),
+    inset 0 4px 0 -3px rgba(70, 205, 255, 0.55),
+    inset 0 -4px 0 -3px rgba(170, 110, 255, 0.45);
+}
+
+.app[data-theme='dark'] .actionbar::after {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.30),
+    inset 0 7px 10px -6px rgba(255, 255, 255, 0.14),
+    inset 0 -7px 10px -6px rgba(255, 255, 255, 0.14),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.18),
+    inset -1.5px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(120, 200, 255, 0.08),
+    inset 0 4px 0 -3px rgba(70, 205, 255, 0.30),
+    inset 0 -4px 0 -3px rgba(170, 110, 255, 0.26);
+}
+
+/* 收题/提交 悬浮条内层按钮：不再自带独立玻璃层——与外层 .actionbar 是同一块玻璃
+   （无独立 blur / 无白渐变 / 无描边 / 无投影，只留文字；按压由整条玻璃一起下陷，见 liquid-motion.css） */
+.actionbar .btn,
+.actionbar .btn-secondary {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.actionbar .btn:hover:not(:disabled),
+.actionbar .btn-secondary:hover:not(:disabled) {
+  background: transparent;
+}
+
+.app[data-theme='dark'] .actionbar .btn,
+.app[data-theme='dark'] .actionbar .btn-secondary {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ink);
+}
+
+/* 减少透明 / 系统降低透明：按钮与高光退回实底 */
+[data-reduce-transparency='true'] .actionbar .btn,
+[data-reduce-transparency='true'] .actionbar .btn-secondary {
+  background: var(--surface-solid);
+  border-color: var(--hairline);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-reduce-transparency='true'] .actionbar::after,
+[data-reduce-transparency='true'] .tabbar::after,
+[data-reduce-transparency='true'] .topbar::after,
+[data-reduce-transparency='true'] .sidenav::after {
+  background: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .actionbar .btn,
+  .actionbar .btn-secondary {
+    background: var(--surface-solid);
+    border-color: var(--hairline);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* G-1：sheet / dialog / toast 退回实底、关折射模糊（token 回退之外显式兜底，与手动开关链路对齐） */
+  .sheet,
+  .dialog,
+  .toast {
+    background: var(--surface-solid);
+    border-color: var(--hairline);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .actionbar::after,
+  .tabbar::after,
+  .topbar::after,
+  .topbar-compact::after,
+  .sidenav::after,
+  .sheet::after,
+  .dialog::after,
+  .toast::after {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* G-4：prefers-contrast: more（§14 第三信号）——玻璃面描边加深为 hairline 对比档，芯片文字提到主文字色；
+   小改，不动布局/字号/模糊。玻璃面近实底化留待 1.2.1 评估。 */
+@media (prefers-contrast: more) {
+  .card,
+  .sidenav,
+  .topbar,
+  .topbar-compact,
+  .actionbar,
+  .tabbar,
+  .sheet,
+  .dialog,
+  .toast,
+  .segmented,
+  .search-box,
+  .chip,
+  .btn-secondary,
+  .btn-tertiary {
+    border-color: var(--hairline);
+  }
+  .chip {
+    color: var(--ink);
+  }
+}

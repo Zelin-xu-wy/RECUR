@@ -1,0 +1,268 @@
+/* ============================================================
+   RECUR · Round 9 视觉素材样式（插画 / 空状态 / 装饰背景层）
+   设计依据：Apple HIG —— 克制、层级清楚、材料不抢内容、动效只走
+   transform/opacity、尊重 reduced-motion 与深色主题。
+   红线：组件内不散落 hex；颜色只引用 tokens.css 变量或本文件 :root
+   内的 --art-* 变量；装饰层 pointer-events:none、不拦截触控。
+   ============================================================ */
+
+:root {
+  /* ---- 插画尺寸 ---- */
+  --art-subject-size: 168px;
+  --art-empty-size: 148px;
+  --art-brand-size: 280px;
+
+  /* ---- 装饰层透明度（克制：压在内容之下，低对比） ---- */
+  /* bug⑤ 去噪点：mesh / 光场 / 纹理砖整体压淡，纹理砖只留极轻质感，避免脏底与杂色斑 */
+  --art-backdrop-z: 0;
+  --art-mesh-opacity: 0.30;
+  --art-bokeh-opacity: 0.077;
+  --art-tile-opacity: 0;
+  --art-fade-duration: var(--dur-base, 200ms);
+
+  /* ---- 纹理砖（路径相对 public/；vite 构建时重写为 ../textures/） ---- */
+  --art-tile-frost: url('/textures/frost-glass-tile.png');
+  --art-tile-parchment: url('/textures/parchment-fiber-tile.png');
+  --art-tile-grain: url('/textures/grain-fine-tile.png');
+  --art-tile-paper: url('/textures/paper-fiber-tile.png');
+  --art-tile-speckle: url('/textures/frost-speckle-tile.png');
+  --art-tile-slate: url('/textures/matte-slate-tile.png');
+  --art-tile-grid: url('/textures/grid-tile.png');
+  --art-tile-dots: url('/textures/dots-tile.png');
+
+  /* ---- mesh 渐变 / bokeh 光场 ---- */
+  --art-mesh-light: url('/textures/mesh-light.png');
+  --art-mesh-dark: url('/textures/mesh-dark.png');
+  --art-mesh-warm: url('/textures/mesh-warm.png');
+  --art-mesh-cool: url('/textures/mesh-cool.png');
+  --art-mesh-neutral: url('/textures/mesh-neutral.png');
+  --art-bokeh-light: url('/textures/bokeh-light.png');
+  --art-bokeh-dark: url('/textures/bokeh-dark.png');
+  --art-bokeh-warm: url('/textures/bokeh-warm.png');
+  --art-bokeh-hero: url('/textures/bokeh-hero.png');
+
+  /* auto 跟随主题：浅色档默认值 */
+  --art-mesh: var(--art-mesh-light);
+  --art-bokeh: var(--art-bokeh-light);
+  --art-tile: var(--art-tile-parchment);
+}
+
+/* ------------------------------------------------------------ 插画 figure */
+
+.artwork-subject,
+.artwork-empty,
+.artwork-brand {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  animation: art-fade-in var(--art-fade-duration) var(--ease-out, ease-out) both;
+}
+
+.artwork-subject img,
+.artwork-empty img,
+.artwork-brand img {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.artwork-subject img {
+  width: var(--art-subject-size);
+  height: var(--art-subject-size);
+}
+
+.artwork-empty img {
+  width: var(--art-empty-size);
+  height: var(--art-empty-size);
+}
+
+.artwork-brand img {
+  width: var(--art-brand-size);
+  height: var(--art-brand-size);
+}
+
+/* 空状态卡片右侧插画：不收缩、不挤压文案列 */
+.empty-art {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* ------------------------------------------------------------ 装饰背景层 */
+
+.artwork-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: var(--art-backdrop-z);
+  pointer-events: none;
+  overflow: hidden;
+  animation: art-fade-in var(--art-fade-duration) var(--ease-out, ease-out) both;
+}
+
+.artwork-backdrop__mesh,
+.artwork-backdrop__bokeh,
+.artwork-backdrop__tile {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.artwork-backdrop__mesh {
+  background-image: var(--art-mesh);
+  background-size: cover;
+  opacity: var(--art-mesh-opacity);
+}
+
+.artwork-backdrop__bokeh {
+  background-image: var(--art-bokeh);
+  background-size: cover;
+  opacity: var(--art-bokeh-opacity);
+}
+
+.artwork-backdrop__tile {
+  background-image: var(--art-tile);
+  background-repeat: repeat;
+  background-size: 512px 512px;
+  opacity: var(--art-tile-opacity);
+}
+
+.artwork-backdrop--no-tile .artwork-backdrop__tile {
+  display: none;
+}
+
+/* ---- 变体：显式覆盖 mesh / 光场 / 纹理砖 ---- */
+
+.artwork-backdrop--light {
+  --art-mesh: var(--art-mesh-light);
+  --art-bokeh: var(--art-bokeh-light);
+  --art-tile: var(--art-tile-parchment);
+}
+
+.artwork-backdrop--dark {
+  --art-mesh: var(--art-mesh-dark);
+  --art-bokeh: var(--art-bokeh-dark);
+  --art-tile: var(--art-tile-slate);
+}
+
+.artwork-backdrop--warm {
+  --art-mesh: var(--art-mesh-warm);
+  --art-bokeh: var(--art-bokeh-warm);
+  --art-tile: var(--art-tile-parchment);
+}
+
+.artwork-backdrop--cool {
+  --art-mesh: var(--art-mesh-cool);
+  --art-bokeh: var(--art-bokeh-light);
+  --art-tile: var(--art-tile-paper);
+}
+
+.artwork-backdrop--neutral {
+  --art-mesh: var(--art-mesh-neutral);
+  --art-bokeh: var(--art-bokeh-light);
+  --art-tile: var(--art-tile-grain);
+}
+
+.artwork-backdrop--brand {
+  --art-mesh: var(--art-mesh-light);
+  --art-bokeh: var(--art-bokeh-hero);
+  --art-tile: var(--art-tile-parchment);
+}
+
+.artwork-backdrop--grid {
+  --art-mesh: var(--art-mesh-neutral);
+  --art-bokeh: none;
+  --art-tile: var(--art-tile-grid);
+  --art-tile-opacity: 0;
+}
+
+.artwork-backdrop--dots {
+  --art-mesh: var(--art-mesh-neutral);
+  --art-bokeh: none;
+  --art-tile: var(--art-tile-dots);
+  --art-tile-opacity: 0;
+}
+
+.artwork-backdrop--paper {
+  --art-mesh: var(--art-mesh-neutral);
+  --art-bokeh: none;
+  --art-tile: var(--art-tile-paper);
+}
+
+/* ------------------------------------------------------------ 深色主题 */
+
+[data-theme='dark'] {
+  --art-mesh-opacity: 0.26;
+  /* 深色下关闭彩色光斑层（bokeh-dark 含紫/橙光点，会被看成紫色杂颗粒），只保留冷色 mesh 氛围 */
+  --art-bokeh-opacity: 0;
+  --art-tile-opacity: 0;
+}
+
+[data-theme='dark'] .artwork-backdrop__bokeh {
+  display: none;
+}
+
+[data-theme='dark'] .artwork-backdrop--auto {
+  --art-mesh: var(--art-mesh-dark);
+  --art-bokeh: var(--art-bokeh-dark);
+  --art-tile: var(--art-tile-slate);
+}
+
+[data-theme='dark'] .artwork-backdrop--light,
+[data-theme='dark'] .artwork-backdrop--warm,
+[data-theme='dark'] .artwork-backdrop--cool,
+[data-theme='dark'] .artwork-backdrop--neutral,
+[data-theme='dark'] .artwork-backdrop--brand,
+[data-theme='dark'] .artwork-backdrop--grid,
+[data-theme='dark'] .artwork-backdrop--dots,
+[data-theme='dark'] .artwork-backdrop--paper {
+  --art-tile: var(--art-tile-speckle);
+}
+
+/* ------------------------------------------------------------ 动效降级（双路） */
+
+@keyframes art-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artwork-subject,
+  .artwork-empty,
+  .artwork-brand,
+  .artwork-backdrop {
+    animation: none !important;
+  }
+}
+
+[data-reduce-motion='true'] .artwork-subject,
+[data-reduce-motion='true'] .artwork-empty,
+[data-reduce-motion='true'] .artwork-brand,
+[data-reduce-motion='true'] .artwork-backdrop {
+  animation: none !important;
+}
+
+/* 降低透明度 / 低端机：mesh 与 bokeh 光场直接收起，纹理砖再压一档，避免花底（§14 降级） */
+[data-reduce-transparency='true'] .artwork-backdrop__mesh,
+[data-reduce-transparency='true'] .artwork-backdrop__bokeh {
+  opacity: 0;
+}
+[data-reduce-transparency='true'] .artwork-backdrop__tile {
+  opacity: calc(var(--art-tile-opacity) * 0.5);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .artwork-backdrop__mesh,
+  .artwork-backdrop__bokeh {
+    opacity: 0;
+  }
+  .artwork-backdrop__tile {
+    opacity: calc(var(--art-tile-opacity) * 0.5);
+  }
+}

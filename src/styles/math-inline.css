@@ -1,0 +1,46 @@
+/* ============================================================
+   RECUR · 行标题里的行内公式（分式 / 根号 / 上标）
+   KaTeX 的行内分式是上下两层（分子 + 分数线 + 分母），实际高度约 2.2–2.6em；
+   而 `.clamp-1`（-webkit-line-clamp:1 + display:-webkit-box + overflow:hidden）只给 1 行盒子（≈25px），
+   会把分母裁掉（分母只剩顶部一点，看起来像「1·−·2i」带点）。
+   规则：标题里只要有 KaTeX 公式，就不做单行裁切、不使用 -webkit-box、允许自然换行、放宽行高，
+   让分式完整显示（手机上窄列最多自然折成 2–3 行，也比裁掉分母强）。
+   ============================================================ */
+
+.row-title:has(.katex),
+.book-row-title:has(.katex),
+.clamp-1:has(.katex) {
+  display: block;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: horizontal;
+  overflow: visible;
+  line-height: 1.75;
+  padding-block: 2px;
+}
+
+/* 行内公式与正文同字号（KaTeX 默认 1.21em 在 360dp 窄列里偏挤） */
+.row-title .katex,
+.book-row-title .katex,
+.clamp-1 .katex {
+  font-size: 1em;
+  line-height: 1.2;
+}
+
+/* 分数线略加粗，缩放后更清晰 */
+.row-title .katex .mfrac .frac-line,
+.book-row-title .katex .mfrac .frac-line,
+.clamp-1 .katex .mfrac .frac-line {
+  border-bottom-width: 0.065em;
+}
+
+/* 上标/下标（如 2^{\frac{4}{3}}）在行标题里不要被父级 line-height 压扁 */
+.row-title .katex .vlist-t,
+.book-row-title .katex .vlist-t {
+  vertical-align: baseline;
+}
+
+/* 手机竖屏：标题列只有 ~190px，含公式的行给多一点呼吸空间，避免与行副标题贴住 */
+.app[data-layout='phone'] .row-title:has(.katex),
+.app[data-layout='phone'] .book-row-title:has(.katex) {
+  padding-block: 3px;
+}

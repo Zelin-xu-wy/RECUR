@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自适应图标背景层：浅色液态玻璃柔和渐变（白→淡蓝→淡紫→淡粉），前景磨砂 R 由 foreground 层叠加 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0" android:startY="0"
+                android:endX="108" android:endY="108">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="0.38" android:color="#FFE9F1FC" />
+                <item android:offset="0.72" android:color="#FFF1ECFA" />
+                <item android:offset="1" android:color="#FFFBEFF3" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

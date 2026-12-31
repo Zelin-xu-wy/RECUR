@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="空搜索插画">
+  <defs>
+    <radialGradient id="se-bg" cx="50%" cy="42%" r="66%">
+      <stop offset="0%" stop-color="#0066cc" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#0066cc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="200" fill="url(#se-bg)"/>
+  <ellipse cx="120" cy="104" rx="86" ry="58" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+  <!-- 放大镜 -->
+  <circle cx="112" cy="96" r="30" fill="#ffffff" stroke="#0066cc" stroke-width="2.2"/>
+  <line x1="134" y1="118" x2="156" y2="140" stroke="#0066cc" stroke-width="4" stroke-linecap="round"/>
+  <text x="102" y="107" font-family="SF Pro Display, PingFang SC, system-ui" font-size="30" font-weight="600" fill="#0066cc">?</text>
+  <g stroke="#e0e0e0" stroke-width="1.4" stroke-linecap="round">
+    <line x1="74" y1="146" x2="130" y2="146"/>
+    <line x1="84" y1="156" x2="118" y2="156"/>
+  </g>
+  <circle cx="176" cy="86" r="3.4" fill="#1f7a46" opacity="0.6"/>
+  <circle cx="64" cy="86" r="2.8" fill="#995200" opacity="0.6"/>
+</svg>

@@ -1,0 +1,98 @@
+{
+  "generated_at": "2026-12-31T00:32:55.479Z",
+  "source": "@fontsource-variable/inter@5.3.2 + @fontsource/noto-sans-sc@5.3.2 (npm, SIL OFL 1.1)",
+  "license_files": [
+    "fonts/OFL-Inter.txt",
+    "fonts/OFL-NotoSansSC.txt"
+  ],
+  "fonts": [
+    {
+      "family": "Inter Variable",
+      "weight": "100 900",
+      "file": "fonts/inter-latin-wght-normal.woff2",
+      "bytes": 48368,
+      "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Inter Variable",
+      "weight": "100 900",
+      "file": "fonts/inter-latin-ext-wght-normal.woff2",
+      "bytes": 85164,
+      "sha256": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Noto Sans SC",
+      "weight": "100",
+      "file": "fonts/noto-sans-sc-chinese-simplified-100-normal.woff2",
+      "bytes": 1001092,
+      "sha256": "e5fefaba3d144f8de655811270087080fde4472d77757dd37e6ce2ea204484c1",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Noto Sans SC",
+      "weight": "200",
+      "file": "fonts/noto-sans-sc-chinese-simplified-200-normal.woff2",
+      "bytes": 1093712,
+      "sha256": "6206f7df82022f973bda6f9b1d0dcc30e807f1c134fa4d4da9c2e87eef819be0",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Noto Sans SC",
+      "weight": "300",
+      "file": "fonts/noto-sans-sc-chinese-simplified-300-normal.woff2",
+      "bytes": 1112552,
+      "sha256": "a8cff79fbb18b24b6e52d8cd2e9294f9060363ec4a1c54c9e1f968a92f3286eb",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Noto Sans SC",
+      "weight": "400",
+      "file": "fonts/noto-sans-sc-chinese-simplified-400-normal.woff2",
+      "bytes": 1142552,
+      "sha256": "95e3633b6a98f764ba3adfb54504a0cd4799328c009adf9081d6c1850f9c4c78",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Noto Sans SC",
+      "weight": "500",
+      "file": "fonts/noto-sans-sc-chinese-simplified-500-normal.woff2",
+      "bytes": 1159128,
+      "sha256": "885f52ca6a25fddde7641eaf9cf6d6fd9e8f1a454f99f77f0f1be1be0c6470a5",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Noto Sans SC",
+      "weight": "600",
+      "file": "fonts/noto-sans-sc-chinese-simplified-600-normal.woff2",
+      "bytes": 1162352,
+      "sha256": "578fb41a3dc2817b703611ad94b5c27dac96a3907c9d6b843c513217b562e1a2",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Noto Sans SC",
+      "weight": "700",
+      "file": "fonts/noto-sans-sc-chinese-simplified-700-normal.woff2",
+      "bytes": 1172244,
+      "sha256": "e1df51edc00bce27b58044e829fb8ec6accc8a5daece475413de90d52818845c",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Noto Sans SC",
+      "weight": "800",
+      "file": "fonts/noto-sans-sc-chinese-simplified-800-normal.woff2",
+      "bytes": 1173688,
+      "sha256": "2899175df1faf46576a606a5ee333fc6ca741ba484bbf84d83ffd0c40c9fb0e1",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Noto Sans SC",
+      "weight": "900",
+      "file": "fonts/noto-sans-sc-chinese-simplified-900-normal.woff2",
+      "bytes": 1122948,
+      "sha256": "0380a1ccb0eecd59c160306a76123f60f07c60794846db15bdd22ee96eff3a4f",
+      "license": "SIL OFL 1.1"
+    }
+  ]
+}

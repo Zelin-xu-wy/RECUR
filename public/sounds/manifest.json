@@ -1,0 +1,129 @@
+{
+  "sampleRate": 44100,
+  "bitDepth": 16,
+  "channels": 1,
+  "encoding": "pcm",
+  "note": "RECUR 交互音效（候选 A：柔和膜片/木质低通）；本地离线打包；短起音、自然衰减、高频受控；峰值 -6 dBFS；与触感（线性马达）同帧触发。",
+  "sounds": [
+    {
+      "name": "tap",
+      "file": "tap.wav",
+      "durationMs": 34.0,
+      "bytes": 3042,
+      "sha256": "7f462fbec3f367cb7c6609c42580995d968cd1db75260aca53fea9d7b560179f",
+      "peakDbfs": -6.0,
+      "rmsDbfs": -14.39,
+      "centroidHz": 364.6,
+      "rolloff85Hz": 387.6,
+      "hfOver4kPct": 0.0
+    },
+    {
+      "name": "toggle",
+      "file": "toggle.wav",
+      "durationMs": 45.0,
+      "bytes": 4012,
+      "sha256": "3cf80fb571ccb7a86a2a93df88c93345eb6a82d4399a7ae05e41e12866c74908",
+      "peakDbfs": -6.0,
+      "rmsDbfs": -15.3,
+      "centroidHz": 435.9,
+      "rolloff85Hz": 430.7,
+      "hfOver4kPct": 0.0
+    },
+    {
+      "name": "segment",
+      "file": "segment.wav",
+      "durationMs": 40.0,
+      "bytes": 3572,
+      "sha256": "2746b9fbc6f2a7d6522a54315b8aea370a11a2f319b311d708941a227552af01",
+      "peakDbfs": -6.0,
+      "rmsDbfs": -14.93,
+      "centroidHz": 504.8,
+      "rolloff85Hz": 516.8,
+      "hfOver4kPct": 0.0
+    },
+    {
+      "name": "nav",
+      "file": "nav.wav",
+      "durationMs": 90.0,
+      "bytes": 7982,
+      "sha256": "b94e16efe4f276dec190c3ee6335b7811e28699a96a4abc8f0ea81b98da5705d",
+      "peakDbfs": -6.0,
+      "rmsDbfs": -14.15,
+      "centroidHz": 386.1,
+      "rolloff85Hz": 344.5,
+      "hfOver4kPct": 0.05
+    },
+    {
+      "name": "submit",
+      "file": "submit.wav",
+      "durationMs": 130.0,
+      "bytes": 11510,
+      "sha256": "b0c6e342a2e869c421aa7913f79ca97797f926c5306458d10adc7af516595c0f",
+      "peakDbfs": -6.0,
+      "rmsDbfs": -15.95,
+      "centroidHz": 241.9,
+      "rolloff85Hz": 258.4,
+      "hfOver4kPct": 0.0
+    },
+    {
+      "name": "correct",
+      "file": "correct.wav",
+      "durationMs": 218.0,
+      "bytes": 19270,
+      "sha256": "e1d8b79a11e8b867c2f2063c72f24ad1003c71f21f7dbfef1f1381caadf1d0d6",
+      "peakDbfs": -6.0,
+      "rmsDbfs": -14.59,
+      "centroidHz": 629.2,
+      "rolloff85Hz": 689.1,
+      "hfOver4kPct": 0.0
+    },
+    {
+      "name": "wrong",
+      "file": "wrong.wav",
+      "durationMs": 220.0,
+      "bytes": 19448,
+      "sha256": "e05875e0a24e57fa26f20fd74c3040baa813711dfc273a4140c2c5f14a01e680",
+      "peakDbfs": -6.0,
+      "rmsDbfs": -14.41,
+      "centroidHz": 310.3,
+      "rolloff85Hz": 344.5,
+      "hfOver4kPct": 0.0
+    },
+    {
+      "name": "flip",
+      "file": "flip.wav",
+      "durationMs": 70.0,
+      "bytes": 6218,
+      "sha256": "9120c8d3bf5b1fc18cceae40be68832e196647ce1d95a855e4b1faac705f8a32",
+      "peakDbfs": -6.0,
+      "rmsDbfs": -15.2,
+      "centroidHz": 387.9,
+      "rolloff85Hz": 344.5,
+      "hfOver4kPct": 0.05
+    },
+    {
+      "name": "sheet",
+      "file": "sheet.wav",
+      "durationMs": 90.0,
+      "bytes": 7982,
+      "sha256": "0282d7e03275afa6b854d01aa204c530c5c3db79faa42136127da7bff1e1d3ec",
+      "peakDbfs": -6.0,
+      "rmsDbfs": -15.41,
+      "centroidHz": 382.1,
+      "rolloff85Hz": 387.6,
+      "hfOver4kPct": 0.0
+    },
+    {
+      "name": "complete",
+      "file": "complete.wav",
+      "durationMs": 369.0,
+      "bytes": 32586,
+      "sha256": "c87f71c8c45ccd0e50f8e02255a2a3f77aa92fd09c89844620c19394c4f45187",
+      "peakDbfs": -6.0,
+      "rmsDbfs": -14.67,
+      "centroidHz": 697.1,
+      "rolloff85Hz": 818.3,
+      "hfOver4kPct": 0.0
+    }
+  ]
+}

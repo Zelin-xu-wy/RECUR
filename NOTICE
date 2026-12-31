@@ -1,0 +1,63 @@
+RECUR
+Copyright 2026 RECUR contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party software and assets. Their license texts are
+kept in third_party/licenses/ and/or next to the assets. Third-party components
+remain under their own licenses; nothing in the Apache-2.0 license overrides them.
+
+=====================================================================
+1. Runtime web dependencies
+=====================================================================
+- React / React DOM 19 — MIT — third_party/licenses/React-MIT.txt
+- KaTeX 0.16 — MIT — third_party/licenses/KaTeX-MIT.txt
+- Lucide (lucide-react 0.545) — ISC — third_party/licenses/Lucide-ISC.txt
+
+=====================================================================
+2. Fonts (SIL Open Font License 1.1)
+=====================================================================
+- Inter Variable (latin + latin-ext) — SIL OFL 1.1
+  Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+  License: public/fonts/OFL-Inter.txt, third_party/licenses/Inter-OFL.txt
+- Noto Sans SC, weights 100–900 — SIL OFL 1.1
+  Copyright Google Inc.; design related to Source Han Sans / Noto Sans CJK
+  License: public/fonts/OFL-NotoSansSC.txt, third_party/licenses/NotoSansSC-OFL.txt
+
+Source packages: @fontsource-variable/inter@5.3.2, @fontsource/noto-sans-sc@5.3.2.
+
+=====================================================================
+3. Android native libraries shipped in android-shell/jniLibs/arm64-v8a
+=====================================================================
+- libllama.so, libllama-common.so, libllama-completion-impl.so,
+  libllama-cli.so (renamed llama-completion), libggml.so,
+  libggml-base.so, libggml-cpu.so — llama.cpp / ggml, MIT
+  Upstream: https://github.com/ggml-org/llama.cpp
+  Project source tree record: commit a0e5399 (llama.cpp master at build time)
+  License: third_party/licenses/llama.cpp-MIT.txt
+  Additional upstream license texts: third_party/licenses/llama.cpp/
+- libc++_shared.so — Android NDK runtime, Apache-2.0 with LLVM exception
+  License/NOTICE: third_party/licenses/Android-NDK-NOTICE.txt
+
+NOT shipped in this repository (closed/unclear-license binaries or large model data):
+- Qualcomm Hexagon / HTP / Adreno native libraries:
+  libggml-hexagon.so, libggml-htp-v79.so, libadreno-opencl-kernels.so
+- Other artifacts from the r30 Snapdragon/HTP build (which links the Hexagon
+  closure) are not shipped in the public CPU build: libggml-opencl.so,
+  libggml-rpc.so and HTP-linked libllama*.so. Upstream llama.cpp is MIT;
+  build them yourself per docs/BUILD-AND-DOWNLOAD.md.
+- Qualcomm SDK / vendor runtime libraries (libcdsprpc.so, libOpenCL.so, etc.)
+- Model weights OmniEdu-Pro-4B (GGUF, ~2.7 GB) and mmproj (~672 MB)
+  These are to be built/downloaded separately; see docs/BUILD-AND-DOWNLOAD.md.
+
+=====================================================================
+4. Development-only tools (not part of the distributed app runtime)
+=====================================================================
+Vite, Vitest, TypeScript, Playwright, @vitejs/plugin-react and their transitive
+dependencies are used for development/testing only. Their licenses are recorded
+in package-lock.json and audited in audit/open-source-audit.json
+(161 packages: MIT / ISC / Apache-2.0 / BSD-3-Clause / OFL-1.1 / CC-BY-4.0;
+none GPL/AGPL/UNKNOWN). Sample license texts are in third_party/licenses/:
+- vite-MIT.txt, vitest-MIT.txt, -vitejs-plugin-react-MIT.txt
+- TypeScript (Apache-2.0) is listed in package-lock.json; LICENSE not bundled
+  with runtime output.

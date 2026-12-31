@@ -1,0 +1,37 @@
+# RECUR · 天津单招真题复习（开源版）
+
+React 19 + Vite 7 单页学习应用 + Android WebView 壳（无 Gradle 手工打包链）。
+本仓库以 **Apache-2.0** 许可证开源。不随仓库分发的模型权重、Qualcomm 闭源库、英语语音库与自用锁机组件的重建步骤，见 `docs/REPRODUCE-EXCLUDED.md`。
+
+## 许可证与第三方组件
+
+- **项目代码 / 脚本 / 文档：Apache License 2.0** — 见根 `LICENSE`。
+- **第三方声明：** `NOTICE`；第三方许可原文在 `third_party/licenses/`。
+- **字体：** Inter Variable（拉丁，100–900 可变字重）+ Noto Sans SC（中文，100–900 共 9 字重）— **SIL OFL 1.1**，`public/fonts/OFL-Inter.txt`、`public/fonts/OFL-NotoSansSC.txt`。
+- **图标：** Lucide（`lucide-react`，ISC），`src/ui/icons.tsx` 统一封装；已移除 SF Symbols 派生组件与 `public/symbols`。
+- **Android 原生库：** 随仓仅含 llama.cpp CPU 产物（MIT，8 个 `.so` 含 NDK `libc++_shared.so`）；**Qualcomm Hexagon/HTP/Adreno 闭源/许可不明 `.so` 与 OmniEdu-Pro-4B 模型权重不随仓**，构建/下载说明见 `docs/BUILD-AND-DOWNLOAD.md`，完整复现步骤见 `docs/REPRODUCE-EXCLUDED.md`。
+- **对外 Android 版已移除 Device Owner 组件**（`KioskManager` / `RecurDeviceAdminReceiver` / `device_admin_receiver.xml` / manifest receiver）；自用 DO 配置保存在仓库外私有目录，不随开源仓库分发。
+- **题库：** 作者确认不涉及版权，`public/content/banks/` 6 个 JSON 随仓库开源（已从 `.gitignore` 放开）。
+- **语音库：** WAV 与 `voice-index.json` 授权未确认，默认不随仓（`.gitignore`）；如何用自备录音重建见 `docs/REPRODUCE-EXCLUDED.md` 第 3 节（配套脚本 `scripts/build-voice-index.mjs`）。
+
+完整审计、逐项清单与“教你自己审”的五步命令见 **`OPEN-SOURCE-REVIEW.md`**。
+
+## 本地构建 / 验证
+
+```powershell
+npm ci
+npm run typecheck
+npm run test
+npm run build
+npm run preview   # http://localhost:4173/
+```
+
+Android APK（需要 `ANDROID_HOME` 指向 Android SDK，JDK 17）：
+
+```powershell
+node scripts/build-android.mjs --version-name 1.3.0 --version-code 30
+```
+
+> 公开版原生后端默认 CPU（`LLAMA_DEVICE="CPU"`、`GPU_LAYERS=0`），模型需自行下载并校验 SHA256 后放入设备；HTP/OpenCL 自建见 `docs/BUILD-AND-DOWNLOAD.md`。`android-shell/out/`、`build-current/`、`*.keystore` 均已被 `.gitignore` 忽略。
+> `public/art-r10/`、`public/textures-r10/` 约 432 MB，可由 `scripts/gen-artwork-r10.mjs` 确定性再生，建议 Git LFS 或构建时生成。
+

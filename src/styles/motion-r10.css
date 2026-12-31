@@ -1,0 +1,390 @@
+/* ============================================================
+   RECUR · Round 10 动效继续丰富（在 motion.css / liquid-motion.css /
+   motion-plus.css 之后加载）
+   - 路由转场 choreography veil、可点元素弹性回程、分段/选项微弹、
+     答对庆祝光环、计时器呼吸环、进度条扫光、徽标 pop、toast 弹性入场、
+     统计块光扫、侧栏/底栏图标微弹与当前项光晕
+   - 合成层红线：transition / @keyframes 只动 transform / opacity /
+     box-shadow / border / 背景渐变；不逐帧动画 width/height/left/top/
+     margin/padding/filter:blur（口径同 android-verify.mjs §2b）
+   - 降级双路：prefers-reduced-motion: reduce 或 [data-reduce-motion='true']；
+     FPS 降档 [data-r10-degraded='true'] 停掉非必要循环动画
+   ============================================================ */
+
+:root {
+  --r10-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --r10-breathe-ms: 2600ms;
+  --r10-veil-z: 0;
+}
+
+/* ------------------------------ 1. 路由转场 choreography veil ------------------------------
+   装饰层：固定全屏、pointer-events:none、无焦点元素；方向感知 fwd/back 轻滑 + 淡入淡出，
+   配合既有 .page-enter[data-dir] 的 slide+fade 构成双层 choreography（不覆盖既有转场动画）。 */
+
+.r10-route-veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--r10-veil-z);
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(120deg, transparent 18%, rgba(255, 255, 255, 0.06) 50%, transparent 82%);
+  animation: r10-veil-fwd 320ms var(--ease-glass) both;
+}
+
+.r10-route-veil[data-dir='back'] {
+  animation-name: r10-veil-back;
+}
+
+@keyframes r10-veil-fwd {
+  from {
+    opacity: 0.55;
+    transform: translate3d(14px, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes r10-veil-back {
+  from {
+    opacity: 0.55;
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ------------------------------ 2. 可点元素弹性回程（spring） ------------------------------
+   按压下陷仍沿用既有 90ms 临界阻尼（:active 覆写 duration）；松开回程走弹簧缓动，轻微过冲。
+   只改 transition 时序函数，不改既有 transition-property 与既有 scale 值。 */
+
+.option,
+.choice-card,
+.rating-btn,
+.book-row,
+.mastery-row,
+.voice-row,
+.filter-chip,
+.segmented-item,
+.ink-mode-btn {
+  transition-timing-function: var(--r10-spring);
+}
+
+.option {
+  position: relative;
+}
+
+/* ------------------------------ 3. 分段控件 / 选项 / 开关选中微弹 ------------------------------ */
+
+.segmented-item.is-on,
+.filter-chip.is-on,
+.ink-mode-btn.is-on,
+.choice-card.is-selected {
+  animation: r10-seg-pop 300ms var(--r10-spring);
+}
+
+@keyframes r10-seg-pop {
+  0% {
+    transform: scale(0.95);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ------------------------------ 4. 答对庆祝：反馈条光环 + 正确选项光扫 ------------------------------
+   一次性 ≤800ms；光环/光扫全部 pointer-events:none；不遮题干、不挡提交按钮。
+   粒子彩带 burst 由 motion-fx 引擎在答对落点喷出（见 MotionR10.celebrate）。 */
+
+.feedback-banner.is-correct {
+  position: relative;
+  overflow: hidden;
+}
+
+.feedback-banner.is-correct::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1.5px solid rgba(31, 122, 70, 0.5);
+  opacity: 0.8;
+  animation: r10-halo 720ms var(--ease-glass) both;
+}
+
+@keyframes r10-halo {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+.option.is-correct::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120px 120px at 85% 15%, rgba(31, 122, 70, 0.16), transparent 60%);
+  animation: r10-correct-sheen 600ms var(--ease-glass) both;
+}
+
+@keyframes r10-correct-sheen {
+  from {
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+[data-theme='dark'] .feedback-banner.is-correct::after {
+  border-color: rgba(85, 214, 138, 0.5);
+}
+
+[data-theme='dark'] .option.is-correct::after {
+  background: radial-gradient(120px 120px at 85% 15%, rgba(85, 214, 138, 0.18), transparent 60%);
+}
+
+/* ------------------------------ 5. 答题计时器呼吸环 ------------------------------ */
+
+.practice-timer[data-practice-timer='1'] {
+  position: relative;
+}
+
+.practice-timer[data-practice-timer='1']::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(0, 102, 204, 0.35);
+  pointer-events: none;
+  animation: r10-breathe var(--r10-breathe-ms) ease-in-out infinite;
+}
+
+@keyframes r10-breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.02);
+  }
+}
+
+[data-theme='dark'] .practice-timer[data-practice-timer='1']::before {
+  border-color: rgba(125, 185, 255, 0.35);
+}
+
+/* ------------------------------ 6. 进度条扫光 ------------------------------ */
+
+.practice-progress .bar-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: r10-sheen 2.6s var(--ease-glass) infinite;
+  pointer-events: none;
+}
+
+@keyframes r10-sheen {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* ------------------------------ 7. 徽标 / 进度胶囊 pop 入场 ------------------------------ */
+
+.q-chips .chip,
+.progress-pill {
+  animation: r10-chip-pop 320ms var(--r10-spring) backwards;
+}
+
+.q-chips .chip:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.q-chips .chip:nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.q-chips .chip:nth-child(4) {
+  animation-delay: 150ms;
+}
+
+@keyframes r10-chip-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ------------------------------ 8. Toast 弹性入场 ------------------------------ */
+
+.toast {
+  animation: r10-toast-pop 300ms var(--r10-spring) both;
+}
+
+@keyframes r10-toast-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ------------------------------ 9. 小结统计块光扫（既有 stagger 错峰不覆盖） ------------------------------ */
+
+.stat-block {
+  position: relative;
+}
+
+.stat-block::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-compact);
+  background: radial-gradient(140px 90px at 20% 0%, rgba(0, 102, 204, 0.08), transparent 60%);
+  opacity: 0;
+  animation: r10-stat-glow 420ms var(--ease-glass) both;
+  pointer-events: none;
+}
+
+@keyframes r10-stat-glow {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+[data-theme='dark'] .stat-block::before {
+  background: radial-gradient(140px 90px at 20% 0%, rgba(125, 185, 255, 0.12), transparent 60%);
+}
+
+/* ------------------------------ 10. 侧栏 / 底栏：当前项光晕 + 图标微弹 ------------------------------ */
+
+.nav-item.is-active,
+.tab-item.is-active {
+  box-shadow:
+    0 0 0 1px var(--action-soft-2),
+    0 6px 18px rgba(0, 102, 204, 0.12);
+}
+
+.nav-item.is-active svg,
+.tab-item.is-active svg {
+  animation: r10-icon-pop 280ms var(--r10-spring);
+}
+
+@keyframes r10-icon-pop {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ------------------------------ 11. FPS 降档：停掉非必要循环动画 ------------------------------ */
+
+.app[data-r10-degraded='true'] .practice-timer[data-practice-timer='1']::before,
+.app[data-r10-degraded='true'] .practice-progress .bar-fill::before {
+  animation: none !important;
+  opacity: 0;
+}
+
+.app[data-r10-degraded='true'] .q-chips .chip,
+.app[data-r10-degraded='true'] .progress-pill,
+.app[data-r10-degraded='true'] .stat-block::before,
+.app[data-r10-degraded='true'] .feedback-banner.is-correct::after,
+.app[data-r10-degraded='true'] .option.is-correct::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* ------------------------------ 12. 降级：减少动效（系统 reduce 或应用内开关） ------------------------------
+   位移 / 缩放 / 弹性 / 循环动画压到 1ms；保留 ≤200ms 短淡入；去掉位移与过冲。 */
+
+@media (prefers-reduced-motion: reduce) {
+  .r10-route-veil,
+  .practice-timer[data-practice-timer='1']::before,
+  .practice-progress .bar-fill::before {
+    animation: none !important;
+    opacity: 0;
+  }
+
+  .toast,
+  .q-chips .chip,
+  .progress-pill,
+  .stat-block::before,
+  .feedback-banner.is-correct::after,
+  .option.is-correct::after,
+  .segmented-item.is-on,
+  .filter-chip.is-on,
+  .ink-mode-btn.is-on,
+  .choice-card.is-selected,
+  .nav-item.is-active svg,
+  .tab-item.is-active svg {
+    animation-duration: 200ms !important;
+    animation-iteration-count: 1 !important;
+    animation-timing-function: var(--ease-glass) !important;
+    transform: none !important;
+  }
+}
+
+[data-reduce-motion='true'] .r10-route-veil,
+[data-reduce-motion='true'] .practice-timer[data-practice-timer='1']::before,
+[data-reduce-motion='true'] .practice-progress .bar-fill::before {
+  animation: none !important;
+  opacity: 0;
+}
+
+[data-reduce-motion='true'] .toast,
+[data-reduce-motion='true'] .q-chips .chip,
+[data-reduce-motion='true'] .progress-pill,
+[data-reduce-motion='true'] .stat-block::before,
+[data-reduce-motion='true'] .feedback-banner.is-correct::after,
+[data-reduce-motion='true'] .option.is-correct::after,
+[data-reduce-motion='true'] .segmented-item.is-on,
+[data-reduce-motion='true'] .filter-chip.is-on,
+[data-reduce-motion='true'] .ink-mode-btn.is-on,
+[data-reduce-motion='true'] .choice-card.is-selected,
+[data-reduce-motion='true'] .nav-item.is-active svg,
+[data-reduce-motion='true'] .tab-item.is-active svg {
+  animation-duration: 200ms !important;
+  animation-iteration-count: 1 !important;
+  animation-timing-function: var(--ease-glass) !important;
+  transform: none !important;
+}

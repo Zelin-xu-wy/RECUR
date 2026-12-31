@@ -1,0 +1,33 @@
+# dependencies / builds
+node_modules/
+dist/
+dist-*/
+*.apk
+*.aab
+*.keystore
+*.jks
+.env
+.env.*
+android-shell/out/
+android-shell/build/
+android-shell/build-*/
+android-shell/.tmp/
+
+# private QA evidence & screenshots
+qa/
+screenshots/
+screenshots-device/
+screenshots-v2/
+audit/
+_*.png
+
+# 语音库 WAV 与索引待授权确认，默认不随公开仓库提交（本地构建可保留）
+# 题库 public/content/banks/ 已按作者决定开源，不再忽略
+public/content/voice-index.json
+public/voice/
+
+# 自用闭源/许可不明原生库与模型权重不入库（见 docs/BUILD-AND-DOWNLOAD.md）
+android-shell/jniLibs/arm64-v8a/libggml-hexagon.so
+android-shell/jniLibs/arm64-v8a/libggml-htp-*.so
+android-shell/jniLibs/arm64-v8a/libadreno-opencl-kernels.so
+*.gguf

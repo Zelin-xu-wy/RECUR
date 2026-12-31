@@ -1,0 +1,70 @@
+/*
+ * RECUR · 专注全屏（答题 / 练习 / 复习作答界面）
+ * 只在 .app[data-focus-full='true'] 下生效；常规态（data-focus-full='false'）三栏布局与既有断言不受影响。
+ * 颜色 / 圆角 / 间距全部复用 tokens.css 变量；不新增反射、折射或彩色柔光。
+ * 动效只走 opacity / transform（GPU 合成），不动画 width/height/left/top/margin/padding/filter:blur；
+ * reduce-motion 双路兼容（data-reduce-motion='true' + 系统 prefers-reduced-motion: reduce）。
+ * 手机档本轮冻结：底部导航栏只在非 phone 布局隐藏，sidenav/rail 在 phone 本就不渲染。
+ */
+
+/* 收起左侧主导航与右侧学习概览栏；tabbar 仅在非手机档隐藏 */
+.app[data-focus-full='true'] .sidenav,
+.app[data-focus-full='true'] .rail,
+.app[data-focus-full='true']:not([data-layout='phone']) .tabbar {
+  display: none;
+}
+
+.app[data-focus-full='true'] .center {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+/* 主区铺满可用宽度，题目与答题区取最大空间；上限 1280px 避免超宽屏拉成单行 */
+.app[data-focus-full='true'] .main {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+/* 两栏作答：主列（题目 + 答题区）为主，侧栏（草稿 / 提示等）收窄为次列；单列布局不参与 */
+.app[data-focus-full='true'] .page-practice.is-two-col .practice-grid {
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.9fr);
+}
+
+.app[data-focus-full='true'] .page-practice.is-compact .practice-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+}
+
+/* 进入专注态的轻量过渡：只动 opacity / transform；不触碰布局尺寸与位置 */
+.app[data-focus-full='true'] .practice-main,
+.app[data-focus-full='true'] .practice-side {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+/* 作答计时（常规态与专注态一致）：与进度胶囊同口径，tabular-nums 避免秒数跳动 */
+.practice-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--divider-soft);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 减少动效：布局切换不跑过渡；与 app.css / motion.css 的既有 reduce-motion 口径对齐 */
+.app[data-reduce-motion='true'][data-focus-full='true'] .practice-main,
+.app[data-reduce-motion='true'][data-focus-full='true'] .practice-side {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app[data-focus-full='true'] .practice-main,
+  .app[data-focus-full='true'] .practice-side {
+    transition: none;
+  }
+}

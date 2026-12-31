@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="空学习记录插画">
+  <defs>
+    <radialGradient id="st-bg" cx="50%" cy="42%" r="66%">
+      <stop offset="0%" stop-color="#1f7a46" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#1f7a46" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="200" fill="url(#st-bg)"/>
+  <ellipse cx="120" cy="104" rx="86" ry="58" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+  <!-- 日历 -->
+  <rect x="76" y="76" width="76" height="60" rx="10" fill="#ffffff" stroke="#1f7a46" stroke-width="1.8"/>
+  <rect x="76" y="76" width="76" height="16" rx="8" fill="rgba(31,122,70,0.10)"/>
+  <line x1="94" y1="70" x2="94" y2="82" stroke="#1f7a46" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="134" y1="70" x2="134" y2="82" stroke="#1f7a46" stroke-width="2.2" stroke-linecap="round"/>
+  <g fill="#e0e0e0">
+    <rect x="88" y="102" width="10" height="10" rx="2"/>
+    <rect x="106" y="102" width="10" height="10" rx="2"/>
+    <rect x="124" y="102" width="10" height="10" rx="2"/>
+    <rect x="88" y="118" width="10" height="10" rx="2"/>
+  </g>
+  <!-- 时钟 -->
+  <circle cx="158" cy="126" r="18" fill="rgba(0,102,204,0.10)" stroke="#0066cc" stroke-width="1.8"/>
+  <line x1="158" y1="126" x2="158" y2="115" stroke="#0066cc" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="158" y1="126" x2="166" y2="130" stroke="#0066cc" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="170" cy="84" r="3.2" fill="#995200" opacity="0.6"/>
+</svg>

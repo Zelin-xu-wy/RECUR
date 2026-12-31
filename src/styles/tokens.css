@@ -1,0 +1,255 @@
+/* ============================================================
+   RECUR· Design Tokens（G0 冻结 · 契约 docs/contracts/design.md）
+   视觉权威：DESIGN.md · RECUR Liquid Glass
+   提醒：组件禁止散落 hex，只允许引用本文件的变量。
+   ============================================================ */
+
+:root {
+  /* ---- 字体栈（开源：Inter Variable 拉丁 + Noto Sans SC 中文，均 SIL OFL 1.1） ---- */
+  --font-sans: 'Inter Variable', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --font-display: 'Inter Variable', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* ---- 浅色底与文字 ---- */
+  --canvas: #ffffff;
+  --parchment: #f5f5f7;
+  --surface-pearl: #fafafc;
+  --surface-solid: #ffffff;
+  --ink: #1d1d1f;
+  --ink-secondary: #333333;
+  /* F-04：三级灰压到 #666666（白底 5.74 / 羊皮底 5.27 / 选中行 #EBF3FB 5.13 / 浅灰底 5.04，均 ≥ AA 4.5:1） */
+  --ink-muted: #666666;
+  --hairline: #e0e0e0;
+  --divider-soft: #f0f0f0;
+
+  /* ---- 交互 ---- */
+  --action: #0066cc;
+  --action-focus: #0071e3;
+  --action-soft: rgba(0, 102, 204, 0.08);
+  --action-soft-2: rgba(0, 102, 204, 0.14);
+  --on-action: #ffffff;
+  /* F-04：落在 action-soft / error-soft 浅底上的小标签文字色（浅色与 action/error 同值；深色单独提亮到 ≥4.5:1） */
+  --action-label: #0066cc;
+  --error-label: #c7362f;
+
+  /* ---- 状态（仅真实反馈） ---- */
+  --success: #1f7a46;
+  --success-soft: rgba(31, 122, 70, 0.09);
+  --warn: #995200;
+  --warn-soft: rgba(153, 82, 0, 0.09);
+  --error: #c7362f;
+  --error-soft: rgba(199, 54, 47, 0.07);
+
+  /* ---- 圆角文法（只用这五档） ---- */
+  --radius-pill: 9999px;
+  --radius-card: 18px;
+  --radius-compact: 11px;
+  --radius-thumb: 8px;
+  --radius-sheet: 28px;
+
+  /* ---- 液态玻璃材质（浅色 · iOS 26 Liquid Glass 取向：真透明 + 实时折射）
+     实测教训（01:28 真机像素）：--glass-spec 的 0.50 白雾 + brightness 1.06 + blur 5px 在 238 浅底上直接顶到 255 削顶 → 整块白板。
+     现：白雾 ≤0.22 / 底色白 ≤0.10 / brightness 1.01 / blur 2.5px / saturate 120% → 保留透明与背后字形折射，不再削顶。 ---- */
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01) 60%, rgba(255, 255, 255, 0.03));
+  --glass-bg-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  --glass-border: rgba(255, 255, 255, 0.55);
+  /* 第 3 轮（M2 美学评审 R2）：blur 2.5→3px、saturate 120→110%（折射位移同时从 80/64 降到 24/16，见 GlassDefs.tsx） */
+  --glass-blur: blur(3px) saturate(110%) brightness(1.01);
+  /* 顶栏 / 状态栏专用（第 3 轮，01:51 真机）：它下面滚过的深色标题字在 2.5px blur 下会糊成一排灰斑 →
+     均光浅色遮罩底 + 大模糊（10px）、不带 displacement（不弯折），把滚字压成柔雾。 */
+  --glass-scrim-topbar: rgba(246, 248, 252, 0.86);
+  --glass-blur-topbar: blur(10px) saturate(115%) brightness(1.01);
+  /* 液态玻璃折射：SVG feDisplacementMap（GlassDefs.tsx 里的 #recur-glass-refract）叠在 blur 之后 */
+  --glass-refract: url(#recur-glass-refract);
+  --glass-filter: var(--glass-blur) var(--glass-refract);
+  /* 逐面不同折射强度（M2 推荐做法）：强档 actionbar/sidenav/toast、弱档 tabbar、极弱档 sheet/dialog */
+  --glass-refract-soft: url(#recur-glass-refract-soft);
+  --glass-refract-quiet: url(#recur-glass-refract-quiet);
+  --glass-filter-actionbar: var(--glass-blur) var(--glass-refract);
+  --glass-filter-tabbar: var(--glass-blur) var(--glass-refract-soft);
+  --glass-filter-sheet: var(--glass-blur) var(--glass-refract-quiet);
+  /* 镜面高光：左上亮斑 + 斜向扫光 + 顶/底成对的曲面反光（白雾压到 ≤0.20，避免浅底削顶；高光主要交给 ::after 的成对亮线） */
+  --glass-spec: radial-gradient(120% 150% at 16% -22%, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.06) 24%, rgba(255, 255, 255, 0) 48%), linear-gradient(112deg, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0) 62%), linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 16%, rgba(255, 255, 255, 0) 82%, rgba(255, 255, 255, 0.06) 100%);
+  /* 外投影：让玻璃「浮起来」；内侧只留很淡的顶高光（强高光在 ::after 里成对出现） */
+  --glass-shadow: 0 12px 30px rgba(31, 45, 80, 0.18), 0 2px 6px rgba(31, 45, 80, 0.10);
+  --glass-sheen: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.45) 45%, transparent 60%);
+  /* 旧契约别名（.glass / 组件继续引用），指向新材质 */
+  --material-glass-regular: var(--glass-bg);
+  --material-glass-strong: var(--glass-bg-strong);
+  --material-blur: var(--glass-blur);
+  --material-edge: 1px solid var(--glass-border);
+  --scrim: rgba(29, 29, 31, 0.32);
+
+  /* ---- 字号 ---- */
+  --text-h1: 40px;
+  --text-h2: 28px;
+  --text-h3: 21px;
+  --text-lead: 19px;
+  --text-body: 17px;
+  --text-caption: 14px;
+  --text-micro: 12px;
+
+  /* ---- 间距 ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 17px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* ---- 动效 ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 240ms;
+  --press-scale: 0.97;
+
+  /* ---- 布局尺 ---- */
+  --sidenav-win: 220px;
+  --sidenav-tablet: 84px;
+  --rail-win: 300px;
+  --rail-tablet: 280px;
+  --tabbar-h: 64px;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --canvas: #000000;
+  --parchment: #000000;
+  --surface-pearl: #1c1c1e;
+  --surface-solid: #272729;
+  --ink: #ffffff;
+  --ink-secondary: #cccccc;
+  --ink-muted: #98989d;
+  --hairline: rgba(255, 255, 255, 0.14);
+  --divider-soft: rgba(255, 255, 255, 0.08);
+
+  --action: #2997ff;
+  --action-focus: #4aa8ff;
+  --action-soft: rgba(41, 151, 255, 0.14);
+  --action-soft-2: rgba(41, 151, 255, 0.22);
+  --on-action: #000000;
+  /* F-04：深色下这两处小标签在 soft 底上原为 4.05 / 4.35，提亮后 5.15 / 5.12 */
+  --action-label: #55aeff;
+  --error-label: #ff857b;
+
+  --success: #55d68a;
+  --success-soft: rgba(85, 214, 138, 0.14);
+  --warn: #ffb340;
+  --warn-soft: rgba(255, 179, 64, 0.14);
+  --error: #ff6b61;
+  --error-soft: rgba(255, 107, 97, 0.14);
+
+  /* ---- 液态玻璃材质（深色：半透明深色玻璃 + 低透白描边 + 低模糊真折射） ---- */
+  --glass-bg: linear-gradient(135deg, rgba(64, 64, 72, 0.16), rgba(38, 38, 43, 0.08));
+  --glass-bg-strong: linear-gradient(135deg, rgba(74, 74, 82, 0.20), rgba(44, 44, 50, 0.10));
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-blur: blur(3px) saturate(110%) brightness(1.02);
+  /* 顶栏 / 状态栏专用（深色）：均光深色遮罩 + 10px 大模糊、无位移 */
+  --glass-scrim-topbar: rgba(18, 19, 24, 0.86);
+  --glass-blur-topbar: blur(10px) saturate(115%) brightness(1.02);
+  --glass-refract: url(#recur-glass-refract);
+  --glass-filter: var(--glass-blur) var(--glass-refract);
+  /* 深色档同三档（强/弱/极弱），随浅色档同步降档 */
+  --glass-filter-actionbar: var(--glass-blur) var(--glass-refract);
+  --glass-filter-tabbar: var(--glass-blur) var(--glass-refract-soft);
+  --glass-filter-sheet: var(--glass-blur) var(--glass-refract-quiet);
+  --glass-spec: radial-gradient(130% 160% at 12% -28%, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 44%), linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 18%, rgba(255, 255, 255, 0) 80%, rgba(255, 255, 255, 0.04) 100%);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 8px 22px rgba(0, 0, 0, 0.35);
+  --glass-sheen: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.14) 45%, transparent 60%);
+  --material-glass-regular: var(--glass-bg);
+  --material-glass-strong: var(--glass-bg-strong);
+  --material-blur: var(--glass-blur);
+  --material-edge: 1px solid var(--glass-border);
+  --scrim: rgba(0, 0, 0, 0.56);
+
+  color-scheme: dark;
+}
+
+/* 减少透明 / 不支持 backdrop-filter 时：统一切实底 */
+[data-reduce-transparency='true'] {
+  --glass-bg: var(--surface-solid);
+  --glass-bg-strong: var(--surface-solid);
+  --glass-border: var(--hairline);
+  --glass-blur: none;
+    --glass-filter: none;
+    --glass-filter-actionbar: none;
+    --glass-filter-tabbar: none;
+    --glass-filter-sheet: none;
+    --glass-refract: none;
+    --glass-spec: none;
+  --glass-shadow: none;
+  --material-glass-regular: var(--surface-solid);
+  --material-glass-strong: var(--surface-solid);
+  --material-blur: none;
+}
+
+/* 系统偏好“降低透明度”时同样切到实底（与手动开关等效） */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: #ffffff;
+    --glass-bg-strong: #ffffff;
+    --glass-border: var(--hairline);
+    --glass-blur: none;
+    --glass-filter: none;
+    --glass-filter-actionbar: none;
+    --glass-filter-tabbar: none;
+    --glass-filter-sheet: none;
+    --glass-refract: none;
+    --glass-spec: none;
+    --glass-shadow: none;
+    --material-glass-regular: #ffffff;
+    --material-glass-strong: #ffffff;
+    --material-blur: none;
+  }
+  [data-theme='dark'] {
+    --glass-bg: #272729;
+    --glass-bg-strong: #272729;
+    --material-glass-regular: #272729;
+    --material-glass-strong: #272729;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-bg: #ffffff;
+    --glass-bg-strong: #ffffff;
+    --glass-border: var(--hairline);
+    --glass-blur: none;
+    --glass-filter: none;
+    --glass-filter-actionbar: none;
+    --glass-filter-tabbar: none;
+    --glass-filter-sheet: none;
+    --glass-refract: none;
+    --glass-spec: none;
+    --glass-shadow: none;
+    --material-glass-regular: #ffffff;
+    --material-glass-strong: #ffffff;
+    --material-blur: none;
+  }
+  [data-theme='dark'] {
+    --glass-bg: #272729;
+    --glass-bg-strong: #272729;
+    --material-glass-regular: #272729;
+    --material-glass-strong: #272729;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --press-scale: 1;
+  }
+}
+
+[data-reduce-motion='true'] {
+  --dur-fast: 1ms;
+  --dur-base: 1ms;
+  --dur-slow: 1ms;
+  --press-scale: 1;
+}

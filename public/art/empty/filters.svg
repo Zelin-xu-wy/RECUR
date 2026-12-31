@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="空题库筛选插画">
+  <defs>
+    <radialGradient id="fl-bg" cx="50%" cy="42%" r="66%">
+      <stop offset="0%" stop-color="#1f7a46" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#1f7a46" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="200" fill="url(#fl-bg)"/>
+  <ellipse cx="120" cy="104" rx="86" ry="58" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+  <!-- 漏斗 -->
+  <path d="M78 78 h84 l-30 34 v30 l-24 12 v-42 z" fill="rgba(31,122,70,0.09)" stroke="#1f7a46" stroke-width="1.8" stroke-linejoin="round"/>
+  <line x1="86" y1="92" x2="154" y2="92" stroke="#1f7a46" stroke-width="1.2" opacity="0.6"/>
+  <!-- 筛选结果卡（空） -->
+  <rect x="66" y="132" width="108" height="34" rx="10" fill="#ffffff" stroke="#e0e0e0" stroke-width="1.4"/>
+  <g stroke="#e0e0e0" stroke-width="1.4" stroke-linecap="round">
+    <line x1="80" y1="144" x2="138" y2="144"/>
+    <line x1="80" y1="154" x2="116" y2="154"/>
+  </g>
+  <circle cx="150" cy="149" r="8" fill="none" stroke="#1f7a46" stroke-width="1.6"/>
+  <path d="M146 149 l3 3 5 -6" fill="none" stroke="#1f7a46" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="180" cy="86" r="3.2" fill="#0066cc" opacity="0.6"/>
+  <circle cx="62" cy="104" r="2.6" fill="#995200" opacity="0.6"/>
+</svg>

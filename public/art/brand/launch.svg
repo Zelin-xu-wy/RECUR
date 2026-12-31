@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 320" role="img" aria-label="RECUR 启动主视觉">
+  <defs>
+    <radialGradient id="br-bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#0066cc" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0066cc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="br-mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0066cc"/>
+      <stop offset="100%" stop-color="#1f7a46"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="320" fill="url(#br-bg)"/>
+  <!-- 背景光晕环 -->
+  <circle cx="256" cy="150" r="118" fill="none" stroke="#e0e0e0" stroke-width="1" opacity="0.8"/>
+  <circle cx="256" cy="150" r="150" fill="none" stroke="#e0e0e0" stroke-width="1" opacity="0.5"/>
+  <!-- 主标志圆角方块 -->
+  <rect x="206" y="100" width="100" height="100" rx="28" fill="url(#br-mark)" opacity="0.95"/>
+  <path d="M228 150 a28 28 0 0 1 56 0" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="228" cy="150" r="6" fill="#ffffff"/>
+  <circle cx="256" cy="176" r="6" fill="#ffffff" opacity="0.85"/>
+  <circle cx="284" cy="150" r="6" fill="#ffffff" opacity="0.7"/>
+  <!-- 五科意象小圆点环绕 -->
+  <g>
+    <circle cx="150" cy="96" r="7" fill="#0066cc" opacity="0.8"/>
+    <circle cx="362" cy="96" r="7" fill="#1f7a46" opacity="0.8"/>
+    <circle cx="138" cy="196" r="7" fill="#995200" opacity="0.8"/>
+    <circle cx="374" cy="196" r="7" fill="#0066cc" opacity="0.6"/>
+    <circle cx="256" cy="60" r="6" fill="#1f7a46" opacity="0.7"/>
+  </g>
+  <!-- 底部散景 -->
+  <g opacity="0.5">
+    <circle cx="96" cy="250" r="10" fill="#0066cc" opacity="0.18"/>
+    <circle cx="416" cy="252" r="14" fill="#1f7a46" opacity="0.16"/>
+    <circle cx="150" cy="272" r="6" fill="#995200" opacity="0.18"/>
+    <circle cx="360" cy="276" r="6" fill="#0066cc" opacity="0.16"/>
+  </g>
+</svg>
