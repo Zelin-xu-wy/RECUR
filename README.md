@@ -1,4 +1,4 @@
-# RECUR · 天津单招真题复习（开源版）
+# RECUR · 备考应用（开源版）
 
 React 19 + Vite 7 单页学习应用 + Android WebView 壳（无 Gradle 手工打包链）。
 本仓库以 **Apache-2.0** 许可证开源。不随仓库分发的模型权重、Qualcomm 闭源库、英语语音库与自用锁机组件的重建步骤，见 `docs/REPRODUCE-EXCLUDED.md`。
