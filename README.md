@@ -15,6 +15,24 @@
 React 19 + Vite 7 单页学习应用 + Android WebView 壳（无 Gradle 手工打包链）。
 本仓库以 **Apache-2.0** 许可证开源。不随仓库分发的模型权重、Qualcomm 闭源库、英语语音库与自用锁机组件的重建步骤，见 `docs/REPRODUCE-EXCLUDED.md`。
 
+## 开源版与本地完整版差异声明
+
+本仓库代码与 Release 安装包是**开源合规版**，不是作者本地自用的完整版。两者功能主体相同（题库、组卷、背诵、错题、学习记录等），但以下内容有意不同：
+
+| 项目 | 本地自用完整版（不公开分发） | 开源版 / GitHub Release |
+|---|---|---|
+| 安装包 | `recur-1.3.0-20261231-r37.apk`，约 910 MB | `RECUR-1.3.0-android-r37.apk`，约 656 MB |
+| 字体 | PingFang SC × 9 + SF Pro × 18（苹果字体，27 个文件） | Inter Variable × 2 + Noto Sans SC × 9（SIL OFL 1.1，共 11 个 `.woff2`） |
+| 图标 | SF Symbols 派生图标（221 个 SVG） | Lucide（ISC，139 个导出图标） |
+| Android 原生库 | 含 Qualcomm Hexagon / HTP v79 / Adreno OpenCL / RPC 库，端侧默认 `GPU_LAYERS=99` | 仅 llama.cpp CPU 产物 + NDK `libc++_shared.so`，默认 `LLAMA_DEVICE="CPU"`、`GPU_LAYERS=0` |
+| 端侧模型权重 | 不随 APK；由作者自行推到平板 | 不随仓库/APK；按 `docs/BUILD-AND-DOWNLOAD.md` 自行下载校验，或改用云端 API（BYOK） |
+| 英语语音库 | APK 内含 `voice-index.json`（音频由本机素材提供） | 不含 `voice-index.json` 与 WAV；按 `docs/REPRODUCE-EXCLUDED.md` 第 3 节用自备录音重建 |
+| 学习模式锁机 | 保留 Device Owner / Kiosk 组件 | 已移除 `KioskManager`、`RecurDeviceAdminReceiver` 等，仅保留无副作用降级桩 |
+| 签名 | 作者本地自用签名 | 开源构建的本地 debug 签名（`CN=RECUR`），与本地完整版不同，通常不能直接覆盖安装 |
+
+> 视觉上开源版换成 Inter / Noto Sans SC / Lucide 后与本地版有细微差别，但页面布局、交互和题库逻辑一致。开源版不含任何苹果字体或 SF Symbols 资产。
+> 更多许可与逐项清单见 `OPEN-SOURCE-REVIEW.md` 和 `docs/REPRODUCE-EXCLUDED.md`。
+
 ## 模板复用：高考版 / 单招版 / 对口升学版
 
 RECUR 是内容驱动的备考应用模板，**不是只能做天津单招**。页面、错题本、到期复习、组卷、学习分析、AI 接口与 Android 打包链路都通用；不同考试版本主要是**换题库数据和考试元信息**：
