@@ -371,13 +371,13 @@
     --sidenav-win: 232px;
   }
 
-  /* 练习页主容器放宽：默认态要给主列 ≥760 + 右栏 320–360 留够空间；展开态画板 ≥1100px */
+  /* 练习页主容器放宽：默认态给主列留够空间，右侧草稿区加宽到可手写演算；展开态画板 ≥1100px */
   .app[data-layout='win'] .main:has(.page-practice) {
-    max-width: 1360px;
+    max-width: 1520px;
   }
 
   .page-practice.is-two-col .practice-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+    grid-template-columns: minmax(0, 1.12fr) minmax(420px, 0.88fr);
     gap: 20px;
   }
 
@@ -392,8 +392,8 @@
 
 @media (min-width: 1440px) {
   .page-practice.is-two-col .practice-grid {
-    /* 主列 min-width ≥760px，右栏锁 320–360px */
-    grid-template-columns: minmax(760px, 1fr) minmax(320px, 360px);
+    /* 主列留足题干与选项，右栏给草稿手写留更大空间 */
+    grid-template-columns: minmax(680px, 1fr) minmax(460px, 0.85fr);
   }
 }
 

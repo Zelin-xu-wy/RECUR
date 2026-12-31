@@ -282,7 +282,7 @@
 .builder-label { font-size: var(--text-caption); color: var(--ink-muted); font-weight: 600; letter-spacing: 0.02em; }
 .builder-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
 
-.builder-search { flex: 1 1 260px; max-width: none; width: 100%; }
+.builder-search { flex: 0 0 auto; max-width: none; width: 100%; }
 .builder-select {
   appearance: none;
   -webkit-appearance: none;
@@ -304,8 +304,9 @@
 .builder-select:disabled { opacity: 0.55; cursor: default; }
 .builder-select:focus-visible { outline: 2px solid var(--action-focus); outline-offset: 2px; }
 
-.builder-count-field { flex: 0 0 auto; }
-.builder-count { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.builder-count-field { flex: 1 1 420px; }
+.builder-count { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
+.builder-count-custom { display: inline-flex; align-items: center; gap: 6px; }
 .builder-count input[type='range'] { flex: 1 1 220px; min-width: 160px; accent-color: var(--action); height: 28px; }
 .builder-count-num {
   width: 84px;
@@ -336,6 +337,40 @@
 .builder-start { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--hairline); }
 .builder-start-count { font-size: var(--text-caption); color: var(--ink-secondary); }
 .builder-start-count b { color: var(--ink); }
+
+/* 简化组题：主流程只留学科 / 范围 / 题数，其余收进「更多筛选」 */
+.builder-form [hidden] { display: none !important; }
+.builder-form > .builder-field { flex: 0 0 auto; }
+.builder-primary-row { align-items: flex-end; }
+.builder-scope-field { flex: 1 1 320px; }
+.builder-more { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--hairline); }
+.builder-more-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-pearl);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.builder-more-toggle:hover { border-color: var(--hairline-strong, rgba(0, 0, 0, 0.16)); }
+.builder-more-toggle:focus-visible { outline: 2px solid var(--action-focus); outline-offset: 2px; }
+.builder-more-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-weight: 600; }
+.builder-more-hint { font-size: var(--text-caption); color: var(--ink-muted); font-weight: 400; }
+.builder-more-chev { flex: none; color: var(--ink-muted); transition: transform 0.18s ease; }
+.builder-more-chev.is-open { transform: rotate(180deg); }
+.builder-active-line { margin: 0; color: var(--ink-muted); line-height: 1.5; }
+
+.builder-picked-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.builder-picked-actions .builder-start-count { margin-left: auto; }
+.builder-paper-head > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
 /* 今日页入口 */
 .today-builder-entry {
@@ -389,10 +424,6 @@
 
 /* 平板 4K：组卷页两列铺开，触控目标放大 */
 @media (min-width: 1024px) {
-  .builder-form { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 16px; align-items: start; }
-  .builder-form > .builder-field:first-child,
-  .builder-form > .builder-summary { grid-column: 1 / -1; }
-  .builder-form > .builder-row { grid-column: 1 / -1; }
   .builder-picked-list { gap: 10px; }
   .builder-select, .builder-count-num { font-size: 17px; min-height: 48px; }
   .builder-start { gap: 18px; }
@@ -417,7 +448,7 @@
 .builder-kps { display: flex; flex-wrap: wrap; gap: 8px; max-height: 196px; overflow: auto; padding: 4px 2px 6px; }
 .builder-kp-chip { font-size: 14px; }
 .builder-kp-clear { margin-left: 8px; font-size: 13px; }
-.builder-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.builder-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0; }
 .builder-count-hint { margin: 8px 0 0; font-size: 14px; color: #a8620a; font-weight: 500; }
 .builder-paper { border: 1px solid var(--hairline); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; background: var(--surface-pearl); display: flex; flex-direction: column; gap: 8px; }
 .builder-paper-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }

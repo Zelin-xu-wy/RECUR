@@ -10,6 +10,7 @@ import {
   House,
   Menu,
   PencilLine,
+  Scroll,
   Speaker,
 } from '../ui/icons';
 import {
@@ -58,6 +59,7 @@ import { BankPage } from './pages-bank';
 import { BuilderPage } from './pages-builder';
 import { VoicePage } from './pages-voice';
 import { StudyPage } from './pages-study';
+import { VocabPage } from './pages-vocab';
 import { computeLayout, useViewport } from './layout';
 import type { LayoutMode } from './layout';
 import { useFxReveal, useGlassPointer, useGlassScroll, useNavIndicator, useRouteFx, useRouteScroll } from '../ui/motion';
@@ -87,7 +89,7 @@ function getReminderBridge(): ReminderBridge | null {
   }
 }
 
-type NavKey = 'today' | 'bank' | 'mistakes' | 'practice' | 'study' | 'mastery' | 'voice' | 'me';
+type NavKey = 'today' | 'bank' | 'vocab' | 'mistakes' | 'practice' | 'study' | 'mastery' | 'voice' | 'me';
 
 interface NavItem {
   key: NavKey;
@@ -98,6 +100,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { key: 'today', label: '今日', icon: House },
   { key: 'bank', label: '题库', icon: BookPages },
+  { key: 'vocab', label: '背诵', icon: Scroll },
   { key: 'mistakes', label: '错题', icon: BookX },
   { key: 'practice', label: '练习', icon: PencilLine },
   { key: 'study', label: '学习记录', icon: Clock },
@@ -107,7 +110,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 /** 手机底部 tabbar 主位（最多 5 个）：其余入口在侧栏/菜单 */
-const TABBAR_ITEMS: NavItem[] = NAV_ITEMS.filter((n) => ['today', 'bank', 'practice', 'me'].includes(n.key));
+const TABBAR_ITEMS: NavItem[] = NAV_ITEMS.filter((n) => ['today', 'bank', 'vocab', 'practice', 'me'].includes(n.key));
 
 const TITLES: Record<Route, string> = {
   today: '今日',
@@ -128,10 +131,12 @@ const TITLES: Record<Route, string> = {
   builder: '自定义组卷',
   voice: '语音',
   study: '学习记录',
+  vocab: '背诵',
 };
 
 function navKeyOf(route: Route): NavKey {
   if (route === 'bank' || route === 'builder') return 'bank';
+  if (route === 'vocab') return 'vocab';
   if (route === 'voice') return 'voice';
   if (route === 'mistakes' || route === 'mistake-detail') return 'mistakes';
   if (route === 'practice' || route === 'summary') return 'practice';
@@ -303,7 +308,7 @@ export function App() {
   useFxReveal(s.route);
 
   // 切页方向（tab 序号：往右的 tab → fwd，新页从右轻滑入；往左 → back）
-  const TAB_ORDER: Record<string, number> = { today: 0, bank: 1, voice: 2, me: 3 };
+  const TAB_ORDER: Record<string, number> = { today: 0, bank: 1, vocab: 2, voice: 3, me: 4 };
   const dirPrevRoute = useRef(s.route);
   const dirRef = useRef<'fwd' | 'back'>('fwd');
   if (dirPrevRoute.current !== s.route) {
@@ -458,7 +463,7 @@ export function App() {
   useEffect(() => {
     const apply = () => {
       const h = window.location.hash.replace(/^#/, '');
-      const allowed = ['today', 'bank', 'builder', 'voice', 'mistakes', 'mastery', 'me', 'practice', 'study', 'diagnose', 'variants', 'review-confirm', 'summary'];
+      const allowed = ['today', 'bank', 'builder', 'vocab', 'voice', 'mistakes', 'mastery', 'me', 'practice', 'study', 'diagnose', 'variants', 'review-confirm', 'summary'];
       if (allowed.includes(h)) navigate(h as Route);
     };
     apply();
@@ -591,6 +596,9 @@ export function App() {
       break;
     case 'bank':
       page = <BankPage layout={layout} />;
+      break;
+    case 'vocab':
+      page = <VocabPage />;
       break;
     case 'builder':
       page = <BuilderPage layout={layout} />;

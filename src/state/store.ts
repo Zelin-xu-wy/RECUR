@@ -105,7 +105,8 @@ export type Route =
   | 'bank'
   | 'builder'
   | 'voice'
-  | 'study';
+  | 'study'
+  | 'vocab';
 
 export type BookStatusFilter = 'all' | 'pending' | 'active' | 'observing' | 'eliminated';
 
@@ -123,6 +124,8 @@ export interface SessionItem {
   result: AttemptResult | null;
   note: string;
   draftText: string;
+  /** 1.2.1 练习页草稿区手写图（PNG dataURL；只留在本机，不参与评分） */
+  draftInkDataUrl?: string;
   /** 主观题作答文本（填空/解答/计算/作文等无选项题） */
   answerText: string;
   /** 1.2.0-12 手写作答图（PNG dataURL，随作答记录一起保存；与文字作答可共存） */
@@ -1939,6 +1942,14 @@ export function setItemDraft(text: string): void {
   const s = state.session;
   if (!s) return;
   const items = s.items.map((it, i) => (i === s.index ? { ...it, draftText: text } : it));
+  setState({ session: { ...s, items } });
+}
+
+/** 1.2.1 草稿区手写：只更新当前题草稿图，不影响正式作答与评分 */
+export function setItemDraftInk(dataUrl: string): void {
+  const s = state.session;
+  if (!s) return;
+  const items = s.items.map((it, i) => (i === s.index ? { ...it, draftInkDataUrl: dataUrl } : it));
   setState({ session: { ...s, items } });
 }
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -39,6 +39,8 @@ import { SubjectSwitch } from './subject-switch';
 import { EmptyArt } from '../ui/Artwork';
 import { SqGateDialog } from './pages-today';
 import type { LayoutMode } from './layout';
+import { chapterShortName, loadVocabTests, requestOpenCustomSelection, saveCustomSelection } from '../vocab/vocab';
+import '../styles/vocab.css';
 
 type StatusKey = AppState['bookFilter']['status'];
 
@@ -120,6 +122,22 @@ export function LibraryPage({ layout, route }: { layout: LayoutMode; route: 'mis
   const wide = layout === 'win' || layout === 'tablet-h';
   const selected = s.mistakes.find((m) => m.id === s.selectedMistakeId) ?? null;
   const showDetail = route === 'mistake-detail' && selected !== null;
+  const lastVocabTest = useMemo(() => loadVocabTests().find((t) => t.items.some((i) => !i.correct)) ?? null, []);
+  const vocabWrong = lastVocabTest ? lastVocabTest.items.filter((i) => !i.correct) : [];
+  const openVocabWrong = () => {
+    if (!vocabWrong.length) return;
+    saveCustomSelection(vocabWrong.map((i) => i.cardId));
+    requestOpenCustomSelection();
+    navigate('vocab');
+  };
+
+  useEffect(() => {
+    const main = document.querySelector('.main');
+    if (main instanceof HTMLElement) main.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTo({ top: 0, behavior: 'auto' });
+    document.body.scrollTo({ top: 0, behavior: 'auto' });
+  }, [route]);
 
   const listPane = (
     <section className="book-pane" aria-label="错题列表">
@@ -186,6 +204,32 @@ export function LibraryPage({ layout, route }: { layout: LayoutMode; route: 'mis
           </div>
         ) : null}
       </div>
+
+      {vocabWrong.length && lastVocabTest ? (
+        <section className="card vocab-mistake-card" data-vocab-mistake-card="1">
+          <div className="vocab-mistake-head">
+            <div>
+              <h2 className="section-title">最近背诵测试 · {lastVocabTest.score} 分</h2>
+              <p className="caption">
+                共 {lastVocabTest.total} 题，答对 {lastVocabTest.correct} 题，错 {vocabWrong.length} 题。已按背诵复习法排期：错题 4 小时后再复习。
+              </p>
+            </div>
+            <Button size="sm" variant="secondary" onClick={openVocabWrong}>去背诵错题</Button>
+          </div>
+          <div className="vocab-mistake-list">
+            {vocabWrong.slice(0, 4).map((it) => (
+              <div className="vocab-mistake-row" key={it.cardId}>
+                <div className="vocab-mistake-prompt">{it.prompt.replace('〔　　〕', '____')}</div>
+                <div className="vocab-mistake-answer">
+                  你的答案：{it.userAnswer || '未作答'} · 正确答案：<strong>{it.answer}</strong>
+                </div>
+                <div className="vocab-mistake-meta">{chapterShortName(it.chapter)} · {it.section}</div>
+              </div>
+            ))}
+            {vocabWrong.length > 4 ? <div className="caption">还有 {vocabWrong.length - 4} 道错题，到背诵页查看完整分析。</div> : null}
+          </div>
+        </section>
+      ) : null}
 
       {list.length === 0 ? (
         <div className="card book-empty">

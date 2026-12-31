@@ -7,7 +7,7 @@
  * 另支持「从题库多选带入」：题库页多选 / 筛选结果组卷 → 以带入 uid 为预选（可删题），开练走同一套 startCustomSession。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Play, RefreshCw, Search, Trash2, X } from '../ui/icons';
+import { ArrowLeft, ChevronDown, Play, RefreshCw, Search, Trash2, X } from '../ui/icons';
 import {
   clearBuilderSeed,
   navigate,
@@ -123,6 +123,8 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
   const [tick, setTick] = useState(1);
   const [removed, setRemoved] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
 
   /* ---------- 题库加载（筛选模式用当前学科；带入模式用 seed 涉及的学科） ---------- */
   useEffect(() => {
@@ -380,6 +382,17 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
     setTopicSel((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
   };
 
+  const activeFilterSummary: string[] = [];
+  if (q.trim()) activeFilterSummary.push(`关键词“${q.trim()}”`);
+  if (source) activeFilterSummary.push(sources.find((x) => x.key === source)?.label ?? source);
+  if (yearSel) activeFilterSummary.push(`${yearSel} 年`);
+  if (topicSel.length === 1) activeFilterSummary.push(`知识点 ${topicSel[0]}`);
+  else if (topicSel.length > 1) activeFilterSummary.push(`${topicSel.length} 个知识点`);
+  if (group) activeFilterSummary.push(groupFacet.find((x) => x.key === group)?.label ?? group);
+  if (paper && paperSelectable) activeFilterSummary.push(papers.find((x) => x.key === paper)?.label ?? paper);
+  if (typeKey) activeFilterSummary.push(types.find((x) => x.key === typeKey)?.label ?? typeKey);
+  if (diff) activeFilterSummary.push(`${diff}难度`);
+
   return (
     <div className="page page-builder" data-builder-mode={seedMode ? 'seed' : 'filter'}>
       <header className="builder-head">
@@ -387,18 +400,16 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
           <ArrowLeft size={16} aria-hidden="true" />
           返回题库
         </button>
-        <h1 className="h1 page-h1">自定义组卷</h1>
-        <p className="lead">
-          按学科、章节 / 模块、知识点、来源、年份、试卷类型、卷别、题型、难度圈定范围，题数最少 10 道、最多到当前筛选的全部题（也可以整章专练），生成卷子预览后可以逐道删题再开练。材料题（阅读 / 完形 / 文言文等）整篇成套入卷，不拆散。
-        </p>
+        <h1 className="h1 page-h1">组题</h1>
+        <p className="lead">选学科和章节，抽一套直接练。默认 10 题，可调题数或换一批；要更细的范围再展开“更多筛选”。</p>
       </header>
 
       {seedMode ? (
         <section className="card builder-seed" aria-label="来自题库的已选题">
           <div className="builder-seed-head">
             <div>
-              <h2 className="section-title">来自题库已选 · {seedUids.length} 题</h2>
-              <p className="caption">这些是你刚在题库列表里勾选的题（材料题已按整篇补齐）；可以逐道删掉，剩下的直接开练。</p>
+              <h2 className="section-title">已从题库选入 {seedUids.length} 题</h2>
+              <p className="caption">直接开始练习；需要调整就展开下面的题单删题。</p>
             </div>
             <Button variant="quiet" size="sm" onClick={clearSeed}>
               改为按条件组卷
@@ -425,7 +436,100 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
             </div>
           </div>
 
-          <div className="builder-row">
+          <div className="builder-row builder-primary-row">
+            <label className="builder-field builder-scope-field">
+              <span className="builder-label">{subject === 'machine' ? '章节 / 模块' : '模块'}</span>
+              <select
+                className="builder-select"
+                value={scopeKey}
+                data-builder-scope="1"
+                aria-label={subject === 'machine' ? '章节' : '模块'}
+                onChange={(e) => {
+                  setScopeKey(e.target.value);
+                  setTopicSel([]);
+                }}
+              >
+                <option value="">{subject === 'machine' ? `全部章节（${scopes.length} 章）` : `全部模块（${scopes.length} 个）`}</option>
+                {scopes.map((f) => (
+                  <option key={f.key} value={f.key}>
+                    {f.label} · {f.count} 题
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="builder-field builder-count-field">
+              <span className="builder-label">题数</span>
+              <div className="builder-count">
+                <div className="builder-quick" role="group" aria-label="题数快捷档">
+                  {QUICK_N.filter((n) => n <= maxCount).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={cx('filter-chip', effCount === n && 'is-on')}
+                      aria-pressed={effCount === n}
+                      data-builder-quick={n}
+                      onClick={() => setCount(n)}
+                    >
+                      {n} 题
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className={cx('filter-chip', maxCount > 0 && effCount === maxCount && 'is-on')}
+                    aria-pressed={maxCount > 0 && effCount === maxCount}
+                    data-builder-quick="all"
+                    disabled={maxCount === 0}
+                    onClick={() => setCount(maxCount)}
+                  >
+                    全部（{maxCount} 题）
+                  </button>
+                </div>
+                <label className="builder-count-custom">
+                  <input
+                    type="number"
+                    className="builder-count-num"
+                    min={minCount}
+                    max={maxCount}
+                    value={effCount}
+                    aria-label="自定义题数（10 道起，最多到当前筛选的全部题）"
+                    disabled={maxCount === 0}
+                    onChange={(e) => setCountClamped(Number(e.target.value))}
+                  />
+                  <span className="caption">题</span>
+                </label>
+              </div>
+              {countShort ? (
+                <p className="builder-count-hint" role="status" data-builder-count-hint="1">
+                  当前筛选只有 {maxCount} 道可练题，不足 10 道：可以按实际全部 {maxCount} 题组卷，或放宽条件再选。
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="builder-more">
+            <button
+              type="button"
+              className="builder-more-toggle"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((v) => !v)}
+              data-builder-more-toggle="1"
+            >
+              <span className="builder-more-title">
+                更多筛选
+                <span className="builder-more-hint">
+                  {activeFilterSummary.length > 0 ? `已启用 ${activeFilterSummary.length} 项` : '关键词、知识点、年份、题型、难度'}
+                </span>
+              </span>
+              <ChevronDown size={16} className={cx('builder-more-chev', moreOpen && 'is-open')} aria-hidden="true" />
+            </button>
+            {!moreOpen && activeFilterSummary.length > 0 ? (
+              <p className="builder-active-line caption" data-builder-active-filters="1">
+                已启用：{activeFilterSummary.join(' · ')}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="builder-row builder-advanced" hidden={!moreOpen}>
             <label className="builder-field">
               <span className="builder-label">关键词</span>
               <span className="search-box builder-search">
@@ -466,27 +570,7 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
             </label>
           </div>
 
-          <div className="builder-row">
-            <label className="builder-field">
-              <span className="builder-label">{subject === 'machine' ? '章节 / 模块' : '模块'}</span>
-              <select
-                className="builder-select"
-                value={scopeKey}
-                data-builder-scope="1"
-                aria-label={subject === 'machine' ? '章节' : '模块'}
-                onChange={(e) => {
-                  setScopeKey(e.target.value);
-                  setTopicSel([]);
-                }}
-              >
-                <option value="">{subject === 'machine' ? `全部章节（${scopes.length} 章）` : `全部模块（${scopes.length} 个）`}</option>
-                {scopes.map((f) => (
-                  <option key={f.key} value={f.key}>
-                    {f.label} · {f.count} 题
-                  </option>
-                ))}
-              </select>
-            </label>
+          <div className="builder-row builder-advanced" hidden={!moreOpen}>
             <label className="builder-field">
               <span className="builder-label">年份</span>
               <select className="builder-select" value={yearSel} data-builder-year-sel="1" onChange={(e) => setYearSel(e.target.value)} aria-label="年份">
@@ -500,7 +584,7 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
             </label>
           </div>
 
-          <div className="builder-field">
+          <div className="builder-field builder-advanced" hidden={!moreOpen}>
             <span className="builder-label">知识点（可多选）</span>
             <div className="builder-kps" role="group" aria-label="知识点（可多选）">
               {topics.length === 0 ? <span className="caption">这个章节 / 模块下暂无知识点</span> : null}
@@ -531,7 +615,7 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
             ) : null}
           </div>
 
-          <div className="builder-field">
+          <div className="builder-field builder-advanced" hidden={!moreOpen}>
             <span className="builder-label">试卷类型</span>
             <div className="filter-row" role="group" aria-label="试卷类型">
               <button
@@ -564,40 +648,37 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
             </div>
           </div>
 
-          <div className="builder-row">
-            <label className="builder-field">
-              <span className="builder-label">卷别</span>
-              <select
-                className="builder-select"
-                value={paper}
-                onChange={(e) => setPaper(e.target.value)}
-                aria-label="卷别"
-                disabled={!paperSelectable}
-              >
-                <option value="">
-                  {paperSelectable ? `全部试卷（${papers.length} 卷）` : '该科按卷组 / 年份筛选即可（卷数过多不铺卷别）'}
-                </option>
-                {paperSelectable
-                  ? PAPER_GROUPS.map((pg) => {
-                      const items = papers.filter((p) => {
-                        if (p.group !== pg.key) return false;
-                        if (group && group !== pg.key) return false;
-                        return true;
-                      });
-                      if (items.length === 0) return null;
-                      return (
-                        <optgroup key={pg.key} label={`${pg.label}（${items.length} 卷）`}>
-                          {items.map((p) => (
-                            <option key={p.key} value={p.key}>
-                              {p.label} · {p.count} 题
-                            </option>
-                          ))}
-                        </optgroup>
-                      );
-                    })
-                  : null}
-              </select>
-            </label>
+          <div className="builder-row builder-advanced" hidden={!moreOpen}>
+            {paperSelectable ? (
+              <label className="builder-field">
+                <span className="builder-label">卷别</span>
+                <select
+                  className="builder-select"
+                  value={paper}
+                  onChange={(e) => setPaper(e.target.value)}
+                  aria-label="卷别"
+                >
+                  <option value="">全部试卷（{papers.length} 卷）</option>
+                  {PAPER_GROUPS.map((pg) => {
+                    const items = papers.filter((p) => {
+                      if (p.group !== pg.key) return false;
+                      if (group && group !== pg.key) return false;
+                      return true;
+                    });
+                    if (items.length === 0) return null;
+                    return (
+                      <optgroup key={pg.key} label={`${pg.label}（${items.length} 卷）`}>
+                        {items.map((p) => (
+                          <option key={p.key} value={p.key}>
+                            {p.label} · {p.count} 题
+                          </option>
+                        ))}
+                      </optgroup>
+                    );
+                  })}
+                </select>
+              </label>
+            ) : null}
             <label className="builder-field">
               <span className="builder-label">题型</span>
               <select className="builder-select" value={typeKey} data-builder-type="1" onChange={(e) => setTypeKey(e.target.value)} aria-label="题型">
@@ -611,7 +692,7 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
             </label>
           </div>
 
-          <div className="builder-field">
+          <div className="builder-field builder-advanced" hidden={!moreOpen}>
             <span className="builder-label">难度</span>
             <div className="filter-row" role="group" aria-label="难度">
               <button
@@ -637,67 +718,9 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
             </div>
           </div>
 
-          <div className="builder-field builder-count-field">
-            <span className="builder-label">题数</span>
-            <div className="builder-count">
-              <input
-                type="range"
-                min={minCount}
-                max={maxCount}
-                step={1}
-                value={effCount}
-                aria-label="题数"
-                disabled={maxCount === 0}
-                onChange={(e) => setCountClamped(Number(e.target.value))}
-              />
-              <input
-                type="number"
-                className="builder-count-num"
-                min={minCount}
-                max={maxCount}
-                value={effCount}
-                aria-label="题数（10 道起，最多到当前筛选的全部题）"
-                disabled={maxCount === 0}
-                onChange={(e) => setCountClamped(Number(e.target.value))}
-              />
-              <span className="caption">
-                题（{minCount}–{maxCount}）
-              </span>
-            </div>
-            <div className="builder-quick" role="group" aria-label="题数快捷档">
-              {QUICK_N.filter((n) => n <= maxCount).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  className={cx('filter-chip', effCount === n && 'is-on')}
-                  aria-pressed={effCount === n}
-                  data-builder-quick={n}
-                  onClick={() => setCount(n)}
-                >
-                  {n} 题
-                </button>
-              ))}
-              <button
-                type="button"
-                className={cx('filter-chip', maxCount > 0 && effCount === maxCount && 'is-on')}
-                aria-pressed={maxCount > 0 && effCount === maxCount}
-                data-builder-quick="all"
-                disabled={maxCount === 0}
-                onClick={() => setCount(maxCount)}
-              >
-                全部（{maxCount} 题）
-              </button>
-            </div>
-            {countShort ? (
-              <p className="builder-count-hint" role="status" data-builder-count-hint="1">
-                当前筛选只有 {maxCount} 道可练题，不足 10 道：可以按实际全部 {maxCount} 题组卷，或放宽条件再选。
-              </p>
-            ) : null}
-          </div>
-
           <div className="builder-summary" role="status">
             <span>
-              当前筛选共 <b data-builder-pool={pool.length}>{pool.length}</b> 道可练题（符合条件 {filtered.length} 题），将组{' '}
+              命中 <b data-builder-pool={pool.length}>{pool.length}</b> 道可练题，将组{' '}
               <b data-builder-will={shownUids.length} data-builder-shown={shownUids.length}>
                 {shownUids.length}
               </b>{' '}
@@ -730,9 +753,12 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
       <section className="card builder-picked" aria-label="本次组卷">
         <div className="builder-paper" data-builder-paper="1">
           <div className="builder-paper-head">
-            <h2 className="builder-paper-name" data-builder-paper-name="1">
-              {seedMode ? '自定义组卷' : paperName}
-            </h2>
+            <div>
+              <span className="caption">本次组卷</span>
+              <h2 className="builder-paper-name" data-builder-paper-name="1">
+                {seedMode ? '自定义组卷' : paperName}
+              </h2>
+            </div>
             <span className="builder-paper-count" data-builder-paper-count={shownUids.length}>
               {shownUids.length} 题
             </span>
@@ -752,72 +778,22 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
           </div>
         </div>
 
-        <div className="builder-picked-head">
-          <h2 className="section-title">
-            {seedMode ? '带入的题' : '卷子题单'} <span className="voice-section-count">{shownUids.length} 题</span>
-          </h2>
+        <div className="builder-picked-actions">
           {removed.size > 0 ? (
             <Button variant="quiet" size="sm" onClick={() => setRemoved(new Set())}>
               恢复已删的 {removed.size} 题
             </Button>
           ) : null}
-        </div>
-        {shownUids.length === 0 ? (
-          <p className="caption">
-            {seedMode
-              ? '这一组题都被删掉了。点「改为按条件组卷」重新圈定范围。'
-              : pool.length === 0
-                ? '当前条件下没有可刷的题（多选或没有参考答案的题不进卷子）。放宽一个条件试试。'
-                : '题都被删掉了，点「换一批」或「恢复已删的题」。'}
-          </p>
-        ) : (
-          <ol className="builder-picked-list">
-            {shownUids.slice(0, wide ? 60 : 30).map((uid, i) => {
-              const bq = byUid.get(uid);
-              if (!bq) return null;
-              return (
-                <li key={uid} className="builder-picked-item">
-                  <span className="builder-picked-no">{i + 1}</span>
-                  <div className="builder-picked-main">
-                    <div className="builder-picked-title clamp-1">
-                      <MathText text={bq.stem} />
-                    </div>
-                    <div className="row-sub">
-                      {seedMode ? <Chip>{SUBJECT_SHORT[bq.subject]}</Chip> : null}
-                      {bq.passageKey ? <Chip tone="active">材料题 · 整篇</Chip> : null}
-                      <Chip>{bq.typeLabel}</Chip>
-                      <Chip>{bq.difficulty}</Chip>
-                      <span>{bq.module}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{bq.topic}</span>
-                      {bq.year ? <span>· {bq.year}</span> : null}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="builder-remove"
-                    aria-label={`删掉第 ${i + 1} 题`}
-                    data-builder-remove={uid}
-                    onClick={() =>
-                      setRemoved((prev) => {
-                        const next = new Set(prev);
-                        next.add(uid);
-                        return next;
-                      })
-                    }
-                  >
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-        {shownUids.length > (wide ? 60 : 30) ? (
-          <p className="caption">列表只展示前 {wide ? 60 : 30} 题，开练会带上全部 {shownUids.length} 题。</p>
-        ) : null}
-
-        <div className="builder-start">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setListOpen((v) => !v)}
+            disabled={shownUids.length === 0}
+            aria-expanded={listOpen}
+            data-builder-list-toggle="1"
+          >
+            {listOpen ? '收起题单' : `查看题单（${shownUids.length}）`}
+          </Button>
           <span className="builder-start-count" data-builder-shown={shownUids.length}>
             已选 <b>{shownUids.length}</b> 题
           </span>
@@ -830,6 +806,68 @@ export function BuilderPage({ layout }: { layout: LayoutMode }) {
             {busy ? '正在组卷…' : `开始练习（${shownUids.length} 题）`}
           </Button>
         </div>
+
+        {shownUids.length === 0 ? (
+          <p className="caption">
+            {seedMode
+              ? '这一组题都被删掉了。点「改为按条件组卷」重新圈定范围。'
+              : pool.length === 0
+                ? '当前条件下没有可刷的题（多选或没有参考答案的题不进卷子）。放宽一个条件试试。'
+                : '题都被删掉了，点「换一批」或「恢复已删的题」。'}
+          </p>
+        ) : listOpen ? (
+          <>
+            <div className="builder-picked-head">
+              <h2 className="section-title">
+                {seedMode ? '带入的题' : '卷子题单'} <span className="voice-section-count">{shownUids.length} 题</span>
+              </h2>
+            </div>
+            <ol className="builder-picked-list">
+              {shownUids.slice(0, wide ? 60 : 30).map((uid, i) => {
+                const bq = byUid.get(uid);
+                if (!bq) return null;
+                return (
+                  <li key={uid} className="builder-picked-item">
+                    <span className="builder-picked-no">{i + 1}</span>
+                    <div className="builder-picked-main">
+                      <div className="builder-picked-title clamp-1">
+                        <MathText text={bq.stem} />
+                      </div>
+                      <div className="row-sub">
+                        {seedMode ? <Chip>{SUBJECT_SHORT[bq.subject]}</Chip> : null}
+                        {bq.passageKey ? <Chip tone="active">材料题 · 整篇</Chip> : null}
+                        <Chip>{bq.typeLabel}</Chip>
+                        <Chip>{bq.difficulty}</Chip>
+                        <span>{bq.module}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{bq.topic}</span>
+                        {bq.year ? <span>· {bq.year}</span> : null}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="builder-remove"
+                      aria-label={`删掉第 ${i + 1} 题`}
+                      data-builder-remove={uid}
+                      onClick={() =>
+                        setRemoved((prev) => {
+                          const next = new Set(prev);
+                          next.add(uid);
+                          return next;
+                        })
+                      }
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+            {shownUids.length > (wide ? 60 : 30) ? (
+              <p className="caption">列表只展示前 {wide ? 60 : 30} 题，开练会带上全部 {shownUids.length} 题。</p>
+            ) : null}
+          </>
+        ) : null}
       </section>
     </div>
   );

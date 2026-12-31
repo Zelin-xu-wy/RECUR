@@ -2250,11 +2250,11 @@ textarea:focus-visible,
 }
 
 .page-practice.is-two-col .practice-grid {
-  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);
 }
 
 .page-practice.is-compact .practice-grid {
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 12px;
 }
 
@@ -2423,12 +2423,57 @@ textarea:focus-visible,
   gap: 12px;
 }
 
+.draft-workbench {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.draft-workbench .draft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.draft-workbench .draft-mode {
+  padding: 3px;
+}
+
+.draft-workbench .draft-mode .ink-mode-btn {
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 13px;
+  gap: 5px;
+}
+
+.draft-workbench .draft-ink-panel {
+  width: 100%;
+  min-width: 0;
+}
+
+.draft-workbench .draft-hint {
+  margin: 4px 0 0;
+  line-height: 1.45;
+}
+
 .draft-field .textarea {
   min-height: 104px;
 }
 
+.draft-workbench .draft-textarea {
+  min-height: clamp(240px, 34vh, 430px);
+  line-height: 1.65;
+}
+
 .page-practice.is-compact .draft-field .textarea {
   min-height: 60px;
+}
+
+.page-practice.is-compact .draft-workbench .draft-textarea {
+  min-height: 160px;
 }
 
 .hints-block {
@@ -4522,13 +4567,13 @@ textarea:focus-visible,
 /* ================= 1.2.0-12 手写演算板（平板 / 手写笔优先） ================= */
 .ink-mode { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(120, 120, 128, 0.12); align-self: flex-start; }
 .ink-mode-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--ink-muted); font: inherit; font-size: 15px; font-weight: 600; padding: 8px 16px; border-radius: 11px; cursor: pointer; min-height: 40px; }
-.ink-mode-btn.is-on { background: var(--surface, #fff); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.ink-mode-btn.is-on { background: var(--surface-solid); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 .ink-mode-btn:disabled { opacity: 0.55; cursor: default; }
 .subjective-wrap { display: flex; flex-direction: column; gap: 12px; }
 .ink-panel.is-hidden { display: none; }
 .ink-board { display: flex; flex-direction: column; gap: 8px; }
 .ink-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.ink-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 6px 12px; border-radius: 11px; border: 1px solid var(--hairline); background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ink-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 6px 12px; border-radius: 11px; border: 1px solid var(--hairline); background: var(--surface-solid); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .ink-btn.is-on { border-color: var(--action); background: rgba(11, 87, 208, 0.1); color: var(--action); }
 .ink-btn:disabled { opacity: 0.45; cursor: default; }
 .ink-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; display: inline-block; }
@@ -4553,12 +4598,12 @@ textarea:focus-visible,
 
 /* ===== 1.2.0-12 2.1 手写板放大/收起 + 按题型给作答空间 ===== */
 .ink-mode-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.ink-expand-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 8px 18px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.ink-expand-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 8px 18px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--surface-solid); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .ink-expand-btn.is-on { border-color: var(--action); color: var(--action); background: rgba(11, 87, 208, 0.08); }
 .ink-expand-btn:disabled { opacity: 0.5; cursor: default; }
 .subjective-wrap.is-expanded { scroll-margin-top: 88px; padding-bottom: 14px; }
 .subjective-wrap.is-expanded .ink-panel.is-expanded { position: relative; z-index: 3; }
-.subjective-wrap.is-expanded .ink-panel.is-expanded .ink-board { padding: 10px; border-radius: 18px; background: var(--surface, #fff); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.1); }
+.subjective-wrap.is-expanded .ink-panel.is-expanded .ink-board { padding: 10px; border-radius: 18px; background: var(--surface-solid); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.1); }
 .subjective-wrap.is-expanded .ink-panel.is-expanded .ink-canvas-wrap { border-radius: 14px; }
 .app[data-layout='phone'] .page-practice .subjective-wrap { padding-bottom: 84px; }
 
@@ -4595,7 +4640,7 @@ textarea:focus-visible,
 .ink-more-wrap { position: relative; display: inline-flex; flex: 0 0 auto; }
 .ink-more-btn { width: 44px; padding: 0; justify-content: center; }
 .ink-more-dots { font-size: 18px; line-height: 1; letter-spacing: 1px; }
-.ink-more-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 216px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--surface, #fff); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16); }
+.ink-more-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 216px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--surface-solid); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16); }
 .ink-more-panel .ink-finger { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; font-size: 14px; font-weight: 500; color: var(--ink); }
 .ink-more-panel .ink-finger input { width: 18px; height: 18px; }
 .ink-more-sep { height: 1px; background: var(--hairline); margin: 4px 2px; }

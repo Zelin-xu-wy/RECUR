@@ -89,11 +89,14 @@ export function HandwritingBoard({
   onChange,
   disabled = false,
   height = 300,
+  fingerByDefault = false,
 }: {
   value: string;
   onChange: (dataUrl: string) => void;
   disabled?: boolean;
   height?: number;
+  /** 草稿等无掌托风险场景：默认允许手指直接书写（仍可在「⋯」里关掉） */
+  fingerByDefault?: boolean;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -110,7 +113,7 @@ export function HandwritingBoard({
   const [tool, setTool] = useState<InkTool>('pen');
   const [color, setColor] = useState(COLORS[0]);
   const [sizeKey, setSizeKey] = useState('mid');
-  const [fingerAllowed, setFingerAllowed] = useState(false);
+  const [fingerAllowed, setFingerAllowed] = useState(fingerByDefault);
   /** 指点设备书写（鼠标 / 联想蓝牙笔的 Mouse 通道）：安卓 WebView 默认不接受 mouse，必须显式打开 */
   const [pointerAllowed, setPointerAllowed] = useState(false);
   const [probe, setProbe] = useState<InkProbe | null>(null);

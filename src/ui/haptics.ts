@@ -40,40 +40,40 @@ export interface HapticSpec {
 /** 场景 → 触感规格（与安卓壳层 MainActivity 的 HAPTICS 表一一对应，改两边需同步） */
 export const HAPTIC_SPECS: Record<SoundName, HapticSpec> = {
   tap: {
-    kind: 'oneshot', durationMs: 14, amplitude: 150, pattern: [14], cooldownMs: 55,
+    kind: 'oneshot', durationMs: 24, amplitude: 210, pattern: [24], cooldownMs: 55,
   },
   toggle: {
-    kind: 'oneshot', durationMs: 18, amplitude: 170, pattern: [18], cooldownMs: 55,
+    kind: 'oneshot', durationMs: 28, amplitude: 220, pattern: [28], cooldownMs: 55,
   },
   segment: {
-    kind: 'oneshot', durationMs: 12, amplitude: 135, pattern: [12], cooldownMs: 55,
+    kind: 'oneshot', durationMs: 18, amplitude: 170, pattern: [18], cooldownMs: 55,
   },
   nav: {
-    kind: 'oneshot', durationMs: 16, amplitude: 120, pattern: [16], cooldownMs: 55,
+    kind: 'oneshot', durationMs: 30, amplitude: 225, pattern: [30], cooldownMs: 55,
   },
   submit: {
-    kind: 'oneshot', durationMs: 28, amplitude: 210, pattern: [28], cooldownMs: 70,
+    kind: 'oneshot', durationMs: 40, amplitude: 240, pattern: [40], cooldownMs: 70,
   },
   correct: {
     kind: 'waveform',
-    timings: [0, 18, 18, 18], amplitudes: [0, 180, 0, 220],
-    pattern: [18, 18, 18], cooldownMs: 120,
+    timings: [0, 22, 22, 26], amplitudes: [0, 200, 0, 235],
+    durationMs: 48, pattern: [22, 22, 26], cooldownMs: 120,
   },
   wrong: {
     kind: 'waveform',
-    timings: [0, 28, 36, 24], amplitudes: [0, 210, 0, 140],
-    pattern: [28, 36, 24], cooldownMs: 120,
+    timings: [0, 32, 40, 32], amplitudes: [0, 235, 0, 200],
+    durationMs: 64, pattern: [32, 40, 32], cooldownMs: 120,
   },
   flip: {
-    kind: 'oneshot', durationMs: 14, amplitude: 130, pattern: [14], cooldownMs: 55,
+    kind: 'oneshot', durationMs: 24, amplitude: 200, pattern: [24], cooldownMs: 55,
   },
   sheet: {
-    kind: 'oneshot', durationMs: 18, amplitude: 150, pattern: [18], cooldownMs: 70,
+    kind: 'oneshot', durationMs: 30, amplitude: 220, pattern: [30], cooldownMs: 70,
   },
   complete: {
     kind: 'waveform',
-    timings: [0, 16, 16, 16, 16, 16], amplitudes: [0, 160, 0, 190, 0, 230],
-    pattern: [16, 16, 16, 16, 16], cooldownMs: 120,
+    timings: [0, 20, 20, 20, 20, 24], amplitudes: [0, 190, 0, 215, 0, 240],
+    durationMs: 64, pattern: [20, 20, 20, 20, 24], cooldownMs: 120,
   },
 };
 
@@ -290,6 +290,11 @@ export function __setHapticsStorageAdapter(adapter: StorageAdapter | null): void
   storageAdapter = adapter;
 }
 
-export function __hydrateHapticsSettings(): void {
+/** 启动时从 localStorage 水合触感开关（与 installSoundEffects 的音效水合对齐）。 */
+export function hydrateHapticsSettings(): void {
   readSettings();
+}
+
+export function __hydrateHapticsSettings(): void {
+  hydrateHapticsSettings();
 }

@@ -28,6 +28,7 @@ import {
   selectOption,
   setItemAnswer,
   setItemDraft,
+  setItemDraftInk,
   setItemInk,
   setItemInkMode,
   skipDueItem,
@@ -127,6 +128,8 @@ export function PracticePage({ layout }: { layout: LayoutMode }) {
   const [error, setError] = useState<string | null>(null);
   /* 1.2.0-12 2.1 手写板放大 / 收起 + 视口高度跟踪（按题型给作答空间） */
   const [inkExpanded, setInkExpanded] = useState(false);
+  /* 1.2.1 草稿区手写 / 键盘切换：平板与宽屏默认手写，手机默认键盘 */
+  const [draftMode, setDraftMode] = useState<'pen' | 'type'>(() => (layout === 'compact' ? 'type' : 'pen'));
   /* W1：展开态顶部题干摘要条（可展开全文 / 收起为两行），换题复位 */
   const [stemOpen, setStemOpen] = useState(false);
   const [vh, setVh] = useState<number>(() => (typeof window !== 'undefined' ? window.innerHeight : 800));
@@ -310,16 +313,59 @@ export function PracticePage({ layout }: { layout: LayoutMode }) {
   );
 
   const draftBlock = (
-    <label className="field draft-field">
-      <span className="label">草稿（不参与评分，只留在本机）</span>
-      <textarea
-        className="textarea"
-        value={item.draftText}
-        onChange={(e) => setItemDraft(e.target.value)}
-        placeholder="在这里写演算过程…"
-        rows={compact ? 2 : 3}
-      />
-    </label>
+    <div className="field draft-field draft-workbench" data-draft-workbench="1">
+      <div className="draft-head">
+        <span className="label">草稿（不参与评分，只留在本机）</span>
+        <div className="ink-mode draft-mode" role="tablist" aria-label="草稿方式">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={draftMode === 'pen'}
+            className={cx('ink-mode-btn', draftMode === 'pen' && 'is-on')}
+            data-draft-mode="pen"
+            disabled={submitted}
+            onClick={() => setDraftMode('pen')}
+          >
+            <Pencil size={15} aria-hidden="true" />
+            手写
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={draftMode === 'type'}
+            className={cx('ink-mode-btn', draftMode === 'type' && 'is-on')}
+            data-draft-mode="type"
+            disabled={submitted}
+            onClick={() => setDraftMode('type')}
+          >
+            <Keyboard size={15} aria-hidden="true" />
+            键盘
+          </button>
+        </div>
+      </div>
+      {draftMode === 'pen' ? (
+        <div className="draft-ink-panel" data-draft-ink="1">
+          <HandwritingBoard
+            key={`draft-${item.questionId}-${session.index}`}
+            value={item.draftInkDataUrl ?? ''}
+            onChange={setItemDraftInk}
+            disabled={submitted}
+            height={compact ? 260 : Math.max(400, Math.min(560, Math.round(vh * 0.46)))}
+            fingerByDefault
+          />
+          <p className="caption draft-hint">手写草稿只留在本机，不参与评分；需要打字时切到「键盘」，两边内容都会保留。</p>
+        </div>
+      ) : (
+        <textarea
+          className="textarea draft-textarea"
+          value={item.draftText}
+          onChange={(e) => setItemDraft(e.target.value)}
+          placeholder="在这里写演算过程…"
+          rows={compact ? 7 : 14}
+          disabled={submitted}
+        />
+      )}
+    </div>
   );
 
   return (
